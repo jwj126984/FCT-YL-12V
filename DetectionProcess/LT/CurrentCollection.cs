@@ -268,7 +268,42 @@ namespace DetectionProcess.LT
                 }
                 isSetOUTPut = true;
                 CommonData.N69206H.SetOutput(true);
-                var parsTemp = pars.OrderByDescending(m => m.QualifiedValue);
+
+                #region 数据库之外附加的正负电流测试点（只改本方法内参数，不写数据库）
+                // 不需要时把 EnableExtraCurrent 改成 false，其余逻辑保持原样
+                const bool EnableExtraCurrent = true;
+                const double ExtraCurrent = 50;                 // 附加电流点(A)，正负各测一次
+                const double ExtraCurrentVolt = 5;              // M3905D 输出电压(V)
+                const double ExtraCurrentStable = 500;          // 稳定电流(mA)
+                const string ExtraCurrentStandard = "≤±0.5A";   // 判定标准
+                var parList = pars.ToList();
+                if (EnableExtraCurrent && !parList.Any(m => Math.Abs(m.QualifiedValue.Value) == ExtraCurrent))
+                {
+                    parList.Add(new TestParameter()
+                    {
+                        TestItem = "电流采集",
+                        MedthodName = "CurrentCollection",
+                        ChildrenItem = $"电流测试点{ExtraCurrent}A",
+                        QualifiedValue = ExtraCurrent,
+                        MeasurementStandard = ExtraCurrentStandard,
+                        Extend1 = ExtraCurrentVolt.ToString(),
+                        Extend2 = ExtraCurrentStable.ToString()
+                    });
+                    parList.Add(new TestParameter()
+                    {
+                        TestItem = "电流采集",
+                        MedthodName = "CurrentCollection",
+                        ChildrenItem = $"电流测试点-{ExtraCurrent}A",
+                        QualifiedValue = -ExtraCurrent,
+                        MeasurementStandard = ExtraCurrentStandard,
+                        Extend1 = ExtraCurrentVolt.ToString(),
+                        Extend2 = ExtraCurrentStable.ToString()
+                    });
+                    LogHelper.Debug($"附加电流测试点（不入库）：+{ExtraCurrent}A、-{ExtraCurrent}A");
+                }
+                #endregion
+
+                var parsTemp = parList.OrderByDescending(m => m.QualifiedValue);
 
                 int flagfz = 0;
                 CommonData.N69206H.SetCCMode();

@@ -55,6 +55,28 @@ namespace DetectionProcess.LT
             List<TestResult> result3 = new List<TestResult>();//MCU 结果
             List<TestResult> result4 = new List<TestResult>();//外总 结果
 
+            #region 数据库之外附加的测试点（只改本方法内参数，不写数据库）
+            // 不需要该测试点时把 EnableExtraPoint 改成 false，其余逻辑保持原样
+            const bool EnableExtraPoint = true;
+            const double ExtraPointVolt = 12.0;      // 总电压点(V)
+            const double ExtraSingleVolt = 3.0;      // 单体电压(V)
+            const string ExtraStandard = "≤±0.005V&≤±0.3V&≤±0.1V&≤±0.1V";// 单体&MCU内总&内总&外总
+            var parList = pars.ToList();
+            if (EnableExtraPoint)
+            {
+                parList.Add(new TestParameter()
+                {
+                    TestItem = "电压测试",
+                    MedthodName = "VoltageTest",
+                    ChildrenItem = $"电压测试点{ExtraPointVolt}",
+                    QualifiedValue = ExtraPointVolt,
+                    MeasurementStandard = ExtraStandard,
+                    Extend1 = ExtraSingleVolt.ToString()
+                });
+                LogHelper.Debug($"附加测试点（不入库）：总电压{ExtraPointVolt}V，单体电压{ExtraSingleVolt}V");
+            }
+            #endregion
+
             if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S")
             {
                 PlayUDSHelper.GoToGC();
@@ -202,7 +224,7 @@ namespace DetectionProcess.LT
 
             
        
-            foreach (var par in pars)
+            foreach (var par in parList)
             {
                 if (ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" && double.Parse(par.Extend1) == 4.5)
                 {
