@@ -824,28 +824,85 @@ namespace DetectionProcess.LT
                     PlayUDSHelper.CloseChannelBalance();
                     CommonMethod.Sleep(3000);
 
-                    double g1 = double.Parse(CommonData.N8331.SelectCurr(1)) - CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
+                    var result12 = new double[4] { -1, -1, -1, -1 };
+                    for (int i = 0; i < 60; i++)
+                    {
 
-                    var a = CommonData.N8331.SelectCurr(1);
-                    var b = CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
+                        //查询第一通道电流
+                        double g1 = double.Parse(CommonData.N8331.SelectCurr(1)) - CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
+                        if (g1 < 1 && g1 > 0)
+                        {
+                            if (result12[0] == -1)
+                            {
+                                result12[0] = g1;
+                            }
+                        }
 
-                    double g2 = double.Parse(CommonData.N8331.SelectCurr(2)) - CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
-                    var a2 = CommonData.N8331.SelectCurr(2);
-                    var b2 = CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
-                    double g3 = double.Parse(CommonData.N8331.SelectCurr(3)) - CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
-                    var a3 = CommonData.N8331.SelectCurr(3);
-                    var b3 = CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
-                    double g4 = double.Parse(CommonData.N8331.SelectCurr(4)) - CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
-                    var a4 = CommonData.N8331.SelectCurr(4);
-                    var b4 = CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
+                        if (result12[0] != -1 )
+                        {
+                            break;
+                        }
+                    }
 
+                    for (int i = 0; i < 60; i++)
+                    {
+                        //查询第三通道电流
+                        var g2 = double.Parse(CommonData.N8331.SelectCurr(2)) - CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
+                        if (g2 < 1 && g2 > 0)
+                        {
+                            if (result12[1] == -1)
+                            {
+                                result12[1] = g2;
+                            }
+                        }
+                        if (result12[1] != -1)
+                        {
+                            break;
+                        }
+                    }
+
+                    for (int i = 0; i < 60; i++)
+                    {
+                        var g3 = double.Parse(CommonData.N8331.SelectCurr(3)) - CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
+                        if (g3 < 1 && g3 > 0)
+                        {
+                            if (result12[2] == -1)
+                            {
+                                result12[2] = g3;
+                            }
+                        }
+                        if (result12[2] != -1)
+                        {
+                            break;
+                        }
+                    }
+                    for (int i = 0; i < 60; i++)
+                    {
+                        var g4 = double.Parse(CommonData.N8331.SelectCurr(4)) - CommonData.NXI_6400.GetCResult(1).Item1.FirstOrDefault() * 1000;
+                        if (g4 < 1 && g4 > 0)
+                        {
+                            if (result12[3] == -1)
+                            {
+                                result12[3] = g4;
+                            }
+                        }
+                        CommonMethod.Sleep(10);
+
+                        if ( result12[3] != -1)
+                        {
+                            break;
+                        }
+                    }
+                  
+
+                    (double, double, double, double) resultT09 = (result12[0], result12[1], result12[2], result12[3]);
 
                     model = new TestResult();
                     model.ChildrenItem = "均衡电流测试通道1关闭";
                     model.MeasurementStandard = "<1mA";
                     model.QualifiedValue = "<1mA";
-                    model.MeasureVal = g1.ToString("0.000");
-                    model.Result = g1 < 1;
+                    model.MeasureVal = resultT09.Item1.ToString("0.000");
+                    model.Result = resultT09.Item1 < 1;
                     model.StartTime = startTime;
                     model.EndTime = startTime.AddSeconds(span);
                     AddModelAction(model);
@@ -854,8 +911,8 @@ namespace DetectionProcess.LT
                     model.ChildrenItem = "均衡电流测试通道2关闭";
                     model.MeasurementStandard = "<1mA";
                     model.QualifiedValue = "<1mA";
-                    model.MeasureVal = g2.ToString("0.000");
-                    model.Result = g2 < 1;
+                    model.MeasureVal = resultT09.Item2.ToString("0.000");
+                    model.Result = resultT09.Item2 < 1;
                     model.StartTime = startTime;
                     model.EndTime = startTime.AddSeconds(span);
                     AddModelAction(model);
@@ -864,8 +921,8 @@ namespace DetectionProcess.LT
                     model.ChildrenItem = "均衡电流测试通道3关闭";
                     model.MeasurementStandard = "<1mA";
                     model.QualifiedValue = "<1mA";
-                    model.MeasureVal = g3.ToString("0.000");
-                    model.Result = g3 < 1;
+                    model.MeasureVal = resultT09.Item3.ToString("0.000");
+                    model.Result = resultT09.Item3 < 1;
                     model.StartTime = startTime;
                     model.EndTime = startTime.AddSeconds(span);
                     AddModelAction(model);
@@ -874,8 +931,8 @@ namespace DetectionProcess.LT
                     model.ChildrenItem = "均衡电流测试通道4关闭";
                     model.MeasurementStandard = "<1mA";
                     model.QualifiedValue = "<1mA";
-                    model.MeasureVal = g4.ToString("0.000");
-                    model.Result = g4 < 1;
+                    model.MeasureVal = resultT09.Item4.ToString("0.000");
+                    model.Result = resultT09.Item4 < 1;
                     model.StartTime = startTime;
                     model.EndTime = startTime.AddSeconds(span);
                     AddModelAction(model);

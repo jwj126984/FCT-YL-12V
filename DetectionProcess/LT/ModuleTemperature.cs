@@ -92,7 +92,23 @@ namespace DetectionProcess.LT
                     model.Result = Math.Abs((ts1.Item3 - pcb)) <= num && ts1.Item3 >= MINT && ts1.Item3 <= MAXT;
                     AddModelAction(model);
                 }
-                    
+
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    // 广汽v1.5增加电芯温差检测
+
+                    var diff = Math.Round(Math.Abs(ts1.Item1 - ts1.Item2), MidpointRounding.AwayFromZero);
+
+                    model = new TestResult();
+                    model.MeasurementStandard = "≤±2℃";
+                    model.StartTime = startTime;
+                    model.EndTime = startTime.AddSeconds(span);
+                    model.ChildrenItem = "温差测试";
+                    model.MeasureVal = diff.ToString("0.000");
+                    model.Result = diff <= num;
+                    AddModelAction(model);
+                }
+
             }
             else
             {

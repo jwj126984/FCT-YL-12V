@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿using AllData;
+using AllData;
 using Common.Can;
 using Common.SerialportHelper;
 using Common.UDS;
@@ -57,7 +57,7 @@ namespace Common
             {
                 while (awakenStatus)
                 {
-                    if(ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
                     {
                         _product?.Send(uint.Parse(ConfigHelper.UdsParameters.HX_ID, System.Globalization.NumberStyles.HexNumber), ConfigHelper.UdsParameters.HX_Data, isCanFd: true, canfdExp: false, 8, lentype: true);
                     }
@@ -65,8 +65,8 @@ namespace Common
                     {
                         _product?.Send(uint.Parse(ConfigHelper.UdsParameters.HX_ID, System.Globalization.NumberStyles.HexNumber), ConfigHelper.UdsParameters.HX_Data, isCanFd: false, canfdExp: false, 8, lentype: true);
                     }
-                    
-                   
+
+
                     await Task.Delay(200);
                 }
             });
@@ -103,7 +103,7 @@ namespace Common
                     CommonMethod.Sleep(20);
                     senddata = $"00 00 00 00 00 00 00 00";
                     _product.Send(0x33E, senddata, true, true, 8, true);
-                    
+
                     await Task.Delay(50);
                 }
             });
@@ -119,7 +119,7 @@ namespace Common
                 {
                     string senddata = $"00 00 00 00 00 00 00 00";
                     _product.Send(0x127, senddata, true, true, 8, true);
-                 
+
 
                     await Task.Delay(50);
                 }
@@ -149,7 +149,7 @@ namespace Common
                                                       //_product.Send(bytes.ToArray(), 0x3E, 0x7DF);
                                                       //PlayUDSHelper.Send(bytes.ToArray(), 0x3E, 0x7DF,isAwaitAck:false);
                                                       //_product.Send(0x7DF)
-                    _product?.Send(uint.Parse(ConfigHelper.UdsParameters.WC_ID, System.Globalization.NumberStyles.HexNumber), data: "02 3E 80", isCanFd: true, canfdExp: true, len: 8,true);
+                    _product?.Send(uint.Parse(ConfigHelper.UdsParameters.WC_ID, System.Globalization.NumberStyles.HexNumber), data: "02 3E 80", isCanFd: true, canfdExp: true, len: 8, true);
                     LogHelper.Debug("发送 0x7DF 3E 80");
                     await Task.Delay(2000);
                 }
@@ -167,7 +167,7 @@ namespace Common
         /// <returns></returns>
         public static bool Unlock()
         {
-            if(ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+            if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
             {
                 if (!PlayUDSHelper.GoToExtencion())
                 {
@@ -212,15 +212,15 @@ namespace Common
                         LogHelper.Debug("解锁失败");
                         return false;
                     }
-                    
+
 
                 }
             }
-            
-            
 
-                
-            _product?.Send(uint.Parse(ConfigHelper.UdsParameters.WC_ID, System.Globalization.NumberStyles.HexNumber), data: "02 3E 80", isCanFd: true, canfdExp: true, len: 8,true);
+
+
+
+            _product?.Send(uint.Parse(ConfigHelper.UdsParameters.WC_ID, System.Globalization.NumberStyles.HexNumber), data: "02 3E 80", isCanFd: true, canfdExp: true, len: 8, true);
             LogHelper.Debug("02 3E 80");
             CommonMethod.Sleep(50);
             return true;
@@ -234,11 +234,11 @@ namespace Common
         public static bool Sleep(int level, bool isMOS)
         {
             //第一步休眠
-           
+
             //发送休眠指令
             if (NewCanHelper.WakeOrSleep(false) == false)
             {
-                
+
                 LogHelper.WriteLog("休眠失败");
                 return false;
             }
@@ -250,7 +250,7 @@ namespace Common
                 }
             }
             StopSendAwaken();
-    //        StopSendUnlock();
+            //        StopSendUnlock();
             LogHelper.ShowMsg("休眠产品");
             List<byte> data = new List<byte>();
             if (level == 1)
@@ -367,11 +367,21 @@ namespace Common
             LogHelper.ShowMsg($"threshold:{threshold}");
             while (true)
             {
-                var currStr = CommonData.NXI_6400.GetCResult(0.1);
+                (List<double>, (double, double, double, double)) currStr;
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    currStr = CommonData.NXI_6400.GetCResult(1);
+
+                }
+                else
+                {
+                    currStr = CommonData.NXI_6400.GetCResult(0.1);
+
+                }
                 double curr = currStr.Item1.FirstOrDefault() * 1000;
                 list.Add(curr);
                 LogHelper.ShowMsg($"xm{curr}");
-                if (curr<5)
+                if (curr < 5)
                 {
                     while (true)
                     {
@@ -380,8 +390,18 @@ namespace Common
                             currStr = CommonData.NXI_6400.GetCResult(0.01);
                             curr = currStr.Item1.FirstOrDefault() * 1000;
                         }
-                        else {
-                            currStr = CommonData.NXI_6400.GetCResult(0.001);
+                        else
+                        {
+                            if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                            {
+                                currStr = CommonData.NXI_6400.GetCResult(1);
+
+                            }
+                            else
+                            {
+                                currStr = CommonData.NXI_6400.GetCResult(0.001);
+
+                            }
                             curr = currStr.Item1.FirstOrDefault() * 1000;
                         }
                         LogHelper.ShowMsg($"xm{curr}");
@@ -398,14 +418,14 @@ namespace Common
                         }
                     }
                 }
-               
+
                 if ((DateTime.Now - now).TotalMilliseconds > awatiTime * 1000)
                 {
-                  //  LogHelper.MessageBoxShow("获取一级休眠电流超时");
+                    //  LogHelper.MessageBoxShow("获取一级休眠电流超时");
                     LogHelper.Debug($"临时查找标签 NXI-6400-电流采集 {awatiTime}s 采集电流（mA）： {string.Join(",", list)}");
                     return (false, curr);
                 }
-                
+
             }
         }
         /// <summary>
@@ -420,27 +440,28 @@ namespace Common
             LogHelper.ShowMsg($"threshold:{threshold}");
             while (true)
             {
-                var currStr = CommonData.NXI_6400.GetCResult(0.1);
+
+                var currStr = CommonData.NXI_6400.GetCResult(1);
                 double curr = currStr.Item1.FirstOrDefault() * 1000;
 
-               
-              
 
-                    list.Add(curr);
+
+
+                list.Add(curr);
                 LogHelper.ShowMsg($"2xm{curr}");
                 //if (curr < threshold)
                 if (curr > par.MinVal.Value && curr < par.MaxVal.Value)
                 {
-                    currStr = CommonData.NXI_6400.GetCResult(0.001);
+                    currStr = CommonData.NXI_6400.GetCResult(1);
                     curr = currStr.Item1.FirstOrDefault() * 1000;
                     LogHelper.ShowMsg($"2xm{curr}");
-                        return (true, curr);
-                  
-                        
+                    return (true, curr);
+
+
                 }
                 if ((DateTime.Now - now).TotalMilliseconds > awatiTime * 1000)
                 {
-                   // LogHelper.MessageBoxShow("获取二级休眠电流超时");
+                    // LogHelper.MessageBoxShow("获取二级休眠电流超时");
                     LogHelper.Debug($"临时查找标签 NXI-6400-电流采集 {awatiTime}s 采集电流（mA）： {string.Join(",", list)}");
                     return (false, curr);
                 }
@@ -475,9 +496,9 @@ namespace Common
         }
         #endregion
 
-      
 
-        
+
+
 
         public static (bool, double?)? SetN8331(double v, double await = 5)
         {
@@ -568,7 +589,7 @@ namespace Common
         public static double GetN8331Volt()
         {
             DateTime now = DateTime.Now;
-            
+
             var temp = CommonData.N8331.GetVol4();
 
 

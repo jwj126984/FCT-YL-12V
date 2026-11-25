@@ -56,12 +56,20 @@ namespace DetectionProcess.LT
             {
 
 
-                if (ConfigHelper.UdsParameters.REPORT == "GAV_V57") {
-                    barCode = barCode.Substring(0, 11) + barCode.Substring(12,7)+barCode.Substring(20,2);
+                if (ConfigHelper.UdsParameters.REPORT == "GAV_V57")
+                {
+                    barCode = barCode.Substring(0, 11) + barCode.Substring(12, 7) + barCode.Substring(20, 2);
                     PlayUDSHelper.GoToAPP_V57();
-                } else {
+                }
+                else if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    barCode = barCode.Substring(0, 11) + barCode.Substring(12, 7) + barCode.Substring(20, 2);
+                    PlayUDSHelper.GoToAPP();
+                }
+                else
+                {
                     barCode = barCode.Substring(9);
-                    PlayUDSHelper.GoToAPP(); 
+                    PlayUDSHelper.GoToAPP();
                 }
 
 
@@ -70,12 +78,12 @@ namespace DetectionProcess.LT
                 CommonMethod.Unlock();
                 PlayUDSHelper.BarCodeCalibrateGQ(barCode);
                 Thread.Sleep(1000);
-                PlayUDSHelper.Reset();
-                Thread.Sleep(1000);
-                
-                CommonMethod.StartSendAwaken();
-                Thread.Sleep(1000);
-                CommonMethod.Unlock();
+                //PlayUDSHelper.Reset();
+                //Thread.Sleep(3000);
+
+                //CommonMethod.StartSendAwaken();
+                //Thread.Sleep(1000);
+              //  CommonMethod.Unlock();
             }
             else if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
             {
@@ -577,6 +585,7 @@ namespace DetectionProcess.LT
                     AddModelAction(new TestResult() { ChildrenItem = "复位失败", Result = false });
                     throw new Exception("复位失败");
                 }
+                Thread.Sleep(3000);
             }
 
 

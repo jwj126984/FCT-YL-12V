@@ -5734,7 +5734,7 @@ namespace Common.UDS
             }
             else
             {
-                for (int i = 2; i < 23; i++)
+                for (int i = 2; i < 22; i++)
                 {
                     version += (char)temp.Item2[i];
 

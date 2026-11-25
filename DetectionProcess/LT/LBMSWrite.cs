@@ -37,7 +37,7 @@ namespace DetectionProcess.LT
 
             if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
             {
-                barCode = barCode.Substring(9);
+                barCode = barCode.Substring(0, 11) + barCode.Substring(12, 7) + barCode.Substring(20, 2);
                 string s1 = null;
                 string s2 = null;
                 string s3 = null;
@@ -63,7 +63,8 @@ namespace DetectionProcess.LT
                 model = new TestResult();
                 model.ChildrenItem = "预编程次数";
 
-                if (ConfigHelper.UdsParameters.REPORT == "T09_M" || ConfigHelper.UdsParameters.REPORT == "GAC_T75") 
+                if (ConfigHelper.UdsParameters.REPORT == "T09_M" || ConfigHelper.UdsParameters.REPORT == "GAC_T75"
+                    || ConfigHelper.UdsParameters.REPORT == "GAC_V57") 
                 {
                     model.QualifiedValue = "0000";
                 }
@@ -79,7 +80,8 @@ namespace DetectionProcess.LT
                 model = new TestResult();
                 model.ChildrenItem = "编程次数";
 
-                if (ConfigHelper.UdsParameters.REPORT == "T09_M" || ConfigHelper.UdsParameters.REPORT == "GAC_T75")
+                if (ConfigHelper.UdsParameters.REPORT == "T09_M" || ConfigHelper.UdsParameters.REPORT == "GAC_T75" 
+                    || ConfigHelper.UdsParameters.REPORT == "GAC_V57")
                 {
                     model.QualifiedValue = "0000";
                 }

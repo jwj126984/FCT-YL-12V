@@ -520,13 +520,18 @@ namespace Common.UDS
                 return DataParsing.CanDataParsing(GetData(0x372), 52, 13, 0.001f, 0, 5);
             }
         }
+
         /// <summary>
-        /// 内总电压
+        /// 获取内总电压
         /// </summary>
-        public static double NZDY {
+        /// <returns></returns>
+        public static double NZDY
+        {
             get
             {
-                return DataParsing.CanDataParsing(GetData(0x372), 92, 15, 0.001f, 0, 20);
+                var nz = DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.NZV_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.NZV_Startbit), int.Parse(ConfigHelper.UdsParameters.NZV_Len), double.Parse(ConfigHelper.UdsParameters.NZV_Factor), 0, 20, int.Parse(ConfigHelper.UdsParameters.NZV_Offset));
+                return nz;
+
             }
         }
         /// <summary>

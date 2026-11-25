@@ -225,7 +225,7 @@ namespace FCT.Dialog
                "CurrentCalibration," +
                "CurrentCollection," +
                "WorkingCurrent," +
-                 "MOSSleepKeep," +
+              
                "WakeSourceTest," +
                "SleepingCurrent," +
                "ClearAH," +
