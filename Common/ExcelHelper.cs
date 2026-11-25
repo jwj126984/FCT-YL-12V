@@ -47,7 +47,7 @@ namespace Common
             //    //return;//文件名为空或取消不作为
             //}
             string reportname = CommonData.BoardName;
-            if (CommonData.BoardName == "T09_M")
+            if (CommonData.BoardName == "T09_M" || CommonData.BoardName == "WL_C1046")
             {
                 reportname = ConfigHelper.UdsParameters.REPORT;
             }

@@ -310,6 +310,10 @@ namespace Common
             {
                 threshold = 10;
             }
+            if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+            {
+                threshold = 25;
+            }
             if (ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216")
             {
                 threshold = 20;
@@ -324,7 +328,7 @@ namespace Common
                 threshold = 30;
                 threshold1 = 60;
             }
-            if (ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" ||
+            if (ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079"  || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" ||
                 ConfigHelper.UdsParameters.jiesuo == "WL_F710S"  )
 
             {

@@ -933,6 +933,11 @@ namespace FCT
                                 {
                                     CommonMethod.Sleep(8000);
                                 }
+
+                                if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+                                {
+                                    CommonMethod.Sleep(8000);
+                                }
                                 CommonMethod.StartSendAwaken();
                                 if (CommonMethod.Unlock() == false)
                                 {
@@ -1675,7 +1680,7 @@ namespace FCT
                 }
                 else if (jiesuo == "WL_C1046")
                 {
-                    detectItems = "ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,CurrentLimiting,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeCalibration,WakeSourceTest,SleepingCurrent,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
+                    detectItems = "ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,CurrentLimiting,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeCalibration,WakeSourceTest,SleepingCurrent,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
                 }
                 else if (jiesuo == "CHERY_E0Y" || jiesuo == "GreatWall_C03" || jiesuo == "HQ_E702" || jiesuo == "HQ_C1079")
                 {

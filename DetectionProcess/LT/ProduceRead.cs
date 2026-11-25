@@ -226,7 +226,7 @@ namespace DetectionProcess.LT
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
                     model.MeasurementStandard = "";
                     model.MeasureVal = s1;
-                    model.Result = true;
+                    model.Result = model.QualifiedValue == model.MeasureVal;
                     AddModelAction(model);
 
                     model = new TestResult();
@@ -236,7 +236,7 @@ namespace DetectionProcess.LT
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHRJ_DATA;
                     model.MeasurementStandard = "";
                     model.MeasureVal = s2;
-                    model.Result = true;
+                    model.Result = model.QualifiedValue == model.MeasureVal;
                     AddModelAction(model);
 
                  

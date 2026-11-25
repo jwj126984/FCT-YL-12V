@@ -2253,11 +2253,11 @@ namespace DetectionProcess.LT
           
 
             if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B"  ||
-                ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S")
+                ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" )
             {
                 CommonMethod.Sleep(10000);
             }
-            else if(ConfigHelper.UdsParameters.jiesuo == "T09-M" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1")
+            else if(ConfigHelper.UdsParameters.jiesuo == "T09-M" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1" )
             {
                 CommonMethod.Sleep(5000);
             }
@@ -2390,7 +2390,7 @@ namespace DetectionProcess.LT
             CommonMethod.Sleep(100);
             //控制电流正向采集
             if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR" ||
-                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "T09_M"  || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
             {
                 NewCanHelper.CtrolTotalCurrentCollection(false);
             }

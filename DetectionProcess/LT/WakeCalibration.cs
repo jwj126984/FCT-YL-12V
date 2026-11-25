@@ -21,7 +21,7 @@ namespace DetectionProcess.LT
             CommonData.N69206H.SetCCMode();
             M3905D.SetOUTPut(1);
 
-            if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S")
+            if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
             {
                 NewCanHelper.CtrolTotalCurrentCollection(true);
             }
@@ -42,7 +42,8 @@ namespace DetectionProcess.LT
             M3905D.SetOUTPut(0);
             NewCanHelper.CloseTotalCurrentCollection();
             CommonMethod.Sleep(200);
-            if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S")
+            CommonMethod.Unlock();
+            if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
             {
                 PlayUDSHelper.GoToGC();
             }

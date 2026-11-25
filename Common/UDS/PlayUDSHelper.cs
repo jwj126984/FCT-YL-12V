@@ -824,7 +824,7 @@ namespace Common.UDS
 
                 if ((DateTime.Now - now).TotalMilliseconds > CommonData.AwaitTime * 1000)
                 {
-                    LogHelper.ShowMsg("解锁失败");
+                  
                     return false;
 
                 }
@@ -837,7 +837,7 @@ namespace Common.UDS
                 $"{(((uint)(a_b1.Item2 * 1000)) & 0xff).ToString("X2")} {((ushort)(a_b2.Item1 * 1000)).ConvertToFormattedHex(2)} {((ushort)(a_b2.Item2 * 1000)).ConvertToFormattedHex(2)} " +
                 $"{((ushort)(a_b3.Item1 * 1000)).ConvertToFormattedHex(2)} {((ushort)(a_b3.Item2 * 1000)).ConvertToFormattedHex(2)} {((ushort)(a_b4.Item1 * 1000)).ConvertToFormattedHex(2)} {((ushort)(a_b4.Item2 * 1000)).ConvertToFormattedHex(2)}";
             LogHelper.Debug($"key{data}");
-            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 24, true);
             _data = null;
 
 
@@ -857,7 +857,7 @@ namespace Common.UDS
 
                 if ((DateTime.Now - now).TotalMilliseconds > CommonData.AwaitTime * 1000)
                 {
-                    LogHelper.ShowMsg("解锁失败");
+                 
                     return false;
 
                 }
@@ -1719,7 +1719,7 @@ namespace Common.UDS
             else
             {
                 var temp = Send(arr.ToArray(), byte.Parse(ConfigHelper.UdsParameters.JHEnd_SID, System.Globalization.NumberStyles.HexNumber));
-                if (temp != null && temp.Item1 == 0x6F)
+                if (temp != null && (temp.Item1 == 0x6F || temp.Item1 == 0x71))
                 {
                     return true;
                 }

@@ -181,7 +181,7 @@ namespace DetectionProcess.LT
             CommonData.TestCount++;
 
 
-            if (ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" )
+            if (ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A"  ||  ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
             {
                 try
                 {

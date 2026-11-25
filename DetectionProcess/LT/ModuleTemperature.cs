@@ -24,7 +24,7 @@ namespace DetectionProcess.LT
             var MINT = par.MinVal;
 
             if (ConfigHelper.UdsParameters.jiesuo == "HQ_E702"  || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || 
-                ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "CN_D7" || ConfigHelper.UdsParameters.jiesuo == "QR_C1068" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A")
+                ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046"|| ConfigHelper.UdsParameters.jiesuo == "CN_D7" || ConfigHelper.UdsParameters.jiesuo == "QR_C1068" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A")
             {
                 DateTime startTime = DateTime.Now;
                 (double, double, double) ts1 = (0, 0, 0);
@@ -85,7 +85,7 @@ namespace DetectionProcess.LT
                     model.StartTime = startTime;
                     model.EndTime = startTime.AddSeconds(span);
                     model.ChildrenItem = "电芯3温度测试点";
-                    model.QualifiedValue = $"[{MINT} ,{MAXT}]";
+                    model.QualifiedValue = $"[{MINT},{MAXT}]";
                     model.MeasureVal = ts1.Item3.ToString("0.000");
                     model.DifferenceVal = (ts1.Item3 - pcb).ToString("0.000");
                     num = 2;

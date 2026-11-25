@@ -268,40 +268,45 @@ namespace DetectionProcess.LT
                 }
                 isSetOUTPut = true;
                 CommonData.N69206H.SetOutput(true);
-
-                #region 数据库之外附加的正负电流测试点（只改本方法内参数，不写数据库）
-                // 不需要时把 EnableExtraCurrent 改成 false，其余逻辑保持原样
-                const bool EnableExtraCurrent = true;
-                const double ExtraCurrent = 50;                 // 附加电流点(A)，正负各测一次
-                const double ExtraCurrentVolt = 5;              // M3905D 输出电压(V)
-                const double ExtraCurrentStable = 500;          // 稳定电流(mA)
-                const string ExtraCurrentStandard = "≤±0.5A";   // 判定标准
                 var parList = pars.ToList();
-                if (EnableExtraCurrent && !parList.Any(m => Math.Abs(m.QualifiedValue.Value) == ExtraCurrent))
+
+                if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
                 {
-                    parList.Add(new TestParameter()
+                    #region 数据库之外附加的正负电流测试点（只改本方法内参数，不写数据库）
+                    // 不需要时把 EnableExtraCurrent 改成 false，其余逻辑保持原样
+                    const bool EnableExtraCurrent = true;
+                    const double ExtraCurrent = 400;                 // 附加电流点(A)，正负各测一次
+                    const double ExtraCurrentVolt = 10;              // M3905D 输出电压(V)
+                    const double ExtraCurrentStable = 1000;          // 稳定电流(mA)
+                    const string ExtraCurrentStandard = "≤±12.4A";   // 判定标准
+                 
+                    if (EnableExtraCurrent && !parList.Any(m => Math.Abs(m.QualifiedValue.Value) == ExtraCurrent))
                     {
-                        TestItem = "电流采集",
-                        MedthodName = "CurrentCollection",
-                        ChildrenItem = $"电流测试点{ExtraCurrent}A",
-                        QualifiedValue = ExtraCurrent,
-                        MeasurementStandard = ExtraCurrentStandard,
-                        Extend1 = ExtraCurrentVolt.ToString(),
-                        Extend2 = ExtraCurrentStable.ToString()
-                    });
-                    parList.Add(new TestParameter()
-                    {
-                        TestItem = "电流采集",
-                        MedthodName = "CurrentCollection",
-                        ChildrenItem = $"电流测试点-{ExtraCurrent}A",
-                        QualifiedValue = -ExtraCurrent,
-                        MeasurementStandard = ExtraCurrentStandard,
-                        Extend1 = ExtraCurrentVolt.ToString(),
-                        Extend2 = ExtraCurrentStable.ToString()
-                    });
-                    LogHelper.Debug($"附加电流测试点（不入库）：+{ExtraCurrent}A、-{ExtraCurrent}A");
+                        parList.Add(new TestParameter()
+                        {
+                            TestItem = "电流采集",
+                            MedthodName = "CurrentCollection",
+                            ChildrenItem = $"电流测试点{ExtraCurrent}A",
+                            QualifiedValue = ExtraCurrent,
+                            MeasurementStandard = ExtraCurrentStandard,
+                            Extend1 = ExtraCurrentVolt.ToString(),
+                            Extend2 = ExtraCurrentStable.ToString()
+                        });
+                        parList.Add(new TestParameter()
+                        {
+                            TestItem = "电流采集",
+                            MedthodName = "CurrentCollection",
+                            ChildrenItem = $"电流测试点-{ExtraCurrent}A",
+                            QualifiedValue = -ExtraCurrent,
+                            MeasurementStandard = ExtraCurrentStandard,
+                            Extend1 = ExtraCurrentVolt.ToString(),
+                            Extend2 = ExtraCurrentStable.ToString()
+                        });
+                        LogHelper.Debug($"附加电流测试点（不入库）：+{ExtraCurrent}A、-{ExtraCurrent}A");
+                    }
+                    #endregion
                 }
-                #endregion
+
 
                 var parsTemp = parList.OrderByDescending(m => m.QualifiedValue);
 
@@ -329,7 +334,7 @@ namespace DetectionProcess.LT
 
                     if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "M18_3" || ConfigHelper.UdsParameters.jiesuo == "HQ_E702" ||
                         ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" ||
-                        ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" ||
+                        ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046"||
                         ConfigHelper.UdsParameters.jiesuo == "VOYAH_H56C" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "T09_M")
                     {
                         if (parameter.QualifiedValue >= 0)

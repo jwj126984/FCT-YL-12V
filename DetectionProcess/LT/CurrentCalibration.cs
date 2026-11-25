@@ -87,16 +87,21 @@ namespace DetectionProcess.LT
                     AddModelAction(new TestResult() { ChildrenItem = "SOC标定与SOH测试失败" });
                     throw new Exception($"复位失败");
                 }
+                if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+                {
+                    CommonMethod.Sleep(2000);
+                }
                 if (M3905D.SetOUTPut(1) == false)
                 {
                     AddModelAction(new TestResult() { ChildrenItem = "电流标定失败", Result = false });
                     LogHelper.WriteLog("M3905D 开启使能失败", true);
                     throw new Exception("M3905D 开启使能失败");
                 }
-
+                CommonMethod.Sleep(100);
                 CommonData.N69206H.SetCCMode();
                 CommonMethod.Sleep(100);
                 CommonData.N69206H.SetOutput(true);
+                CommonMethod.Sleep(100);
 
                 List<(double, double)> currS = new List<(double, double)>();//电流数据集合
                 List<(double, double, double)> CalibrateTempVal = new List<(double, double, double)>();
@@ -106,7 +111,7 @@ namespace DetectionProcess.LT
                 CalibrateTempVal.Add((50, 5, 100));
                 for (int i = 0; i < 2; i++)
                 {
-                    if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S")
+                    if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
                     {
                         if (i == 0)
                         {
@@ -159,6 +164,7 @@ namespace DetectionProcess.LT
 
                             M3905D.SetVoltage(CalibrateTempVal[t].Item2);
                             CommonData.M3905D.SetCurrentAndStable(CalibrateTempVal[t].Item1, CalibrateTempVal[t].Item2, CalibrateTempVal[t].Item3 / 1000.0);
+                           
                             var curall = getProduceCurrent();
                             y0 = curall.Item2;
                             x0 = curall.Item1;
@@ -174,9 +180,12 @@ namespace DetectionProcess.LT
                             {
                                 throw new Exception($"电流差距过大，电源输出值{y0}，产品回读值{x0}");
                             }
+                            
                         }
+            
                         M3905D.SetVoltage(CalibrateTempVal[t + 1].Item2);
                         CommonData.M3905D.SetCurrentAndStable(CalibrateTempVal[t + 1].Item1, CalibrateTempVal[t + 1].Item2, CalibrateTempVal[t + 1].Item3 / 1000.0);
+                       
                         var curall2 = getProduceCurrent();
                         y1 = curall2.Item2;
                         x1 = curall2.Item1;
@@ -255,29 +264,65 @@ namespace DetectionProcess.LT
                 }
                 //   CommonMethod.Sleep(8000);
 
-
-                var modelTemp = new TestResult();
-                modelTemp.ChildrenItem = $"K值";
-                modelTemp.MeasureVal = a_b.Value.Item1.ToString("0.000");
-                modelTemp.MeasurementStandard = "[0.92,1.09]";
-                if (a_b.Value.Item1 >= 0.92 && a_b.Value.Item1 <= 1.09)
+                if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
                 {
-                    modelTemp.Result = true;
+                    var modelTemp = new TestResult();
+                    modelTemp.ChildrenItem = $"K值";
+                    modelTemp.MeasureVal = a_b.Value.Item1.ToString("0.000");
+                    modelTemp.MeasurementStandard = "[0.5,1.5]";
+                    if (a_b.Value.Item1 >= 0.5 && a_b.Value.Item1 <= 1.5)
+                    {
+                        modelTemp.Result = true;
+                    }
+                    else
+                    {
+                        modelTemp.Result = false;
+                    }
+
+
+
+                    AddModelAction(modelTemp);
+
+                    modelTemp = new TestResult();
+                    modelTemp.ChildrenItem = $"B值";
+                    modelTemp.MeasureVal = a_b.Value.Item2.ToString("0.000");
+                    modelTemp.MeasurementStandard = "[-2,2]";
+                    if (a_b.Value.Item1 >= -2 && a_b.Value.Item1 <= 2)
+                    {
+                        modelTemp.Result = true;
+                    }
+                    else
+                    {
+                        modelTemp.Result = false;
+                    }
+                    AddModelAction(modelTemp);
                 }
                 else
                 {
-                    modelTemp.Result = false;
+                    var modelTemp = new TestResult();
+                    modelTemp.ChildrenItem = $"K值";
+                    modelTemp.MeasureVal = a_b.Value.Item1.ToString("0.000");
+                    modelTemp.MeasurementStandard = "[0.92,1.09]";
+                    if (a_b.Value.Item1 >= 0.92 && a_b.Value.Item1 <= 1.09)
+                    {
+                        modelTemp.Result = true;
+                    }
+                    else
+                    {
+                        modelTemp.Result = false;
+                    }
+
+
+
+                    AddModelAction(modelTemp);
+
+                    modelTemp = new TestResult();
+                    modelTemp.ChildrenItem = $"B值";
+                    modelTemp.MeasureVal = a_b.Value.Item2.ToString("0.000");
+                    modelTemp.Result = true;
+                    AddModelAction(modelTemp);
                 }
-
-
-
-                AddModelAction(modelTemp);
-
-                modelTemp = new TestResult();
-                modelTemp.ChildrenItem = $"B值";
-                modelTemp.MeasureVal = a_b.Value.Item2.ToString("0.000");
-                modelTemp.Result = true;
-                AddModelAction(modelTemp);
+               
                 // AddModelAction(resetModel);
 
                 //关闭继电器
@@ -1134,29 +1179,33 @@ namespace DetectionProcess.LT
             return (currents.Average(), currents2.Average());
         }
 
-        double getProduceCurrent0A()
+
+
+        (double, double) getProduceCurrent0A(int t = 0)
         {
             List<double> currents = new List<double>();
-
+            List<double> currents2 = new List<double>();
             try
             {
-                for (int i = 0; i < 5; i++)
-                {
-
+                
+                    string cTemp = CommonData.N69206H.GetMeasureCurrent();
+                    currents2.Add(double.Parse(cTemp.Remove(cTemp.Length - 1)));
+                    //double cTemp = CommonData.M3905D.GetMEASCurrent();
+                    //currents2.Add(cTemp);
                     var Currlin = ZCData.GetDL;
                     currents.Add(Currlin);
                     LogHelper.Debug($"产品电流{Currlin}");
-                    CommonMethod.Sleep(120);
-                }
-
-
+                   
+                
+               
             }
             catch (Exception)
             {
                 AddModelAction(new TestResult() { ChildrenItem = "电流标定失败" });
                 throw new Exception("电流标定失败");
             }
-            return currents.Max();
+            LogHelper.ShowMsg($"设备电流:{currents2.Average()},产品电流{currents.Average()}");
+            return (currents.Average(), currents2.Average());
         }
 
         double getProduceCurrent1068()
