@@ -34,7 +34,7 @@ namespace DetectionProcess.LT
             }
 
             
-            CommonMethod.SetN8331(13.2);
+            CommonMethod.SetN8331(13.6);
             CommonMethod.Sleep(300);
            
             if (ConfigHelper.UdsParameters.jiesuo == "DF_DH1")
@@ -119,7 +119,7 @@ namespace DetectionProcess.LT
                 LogHelper.ShowMsg("唤醒失败");
                 return false;
             }
-            
+            NewCanHelper.WakeOrSleep(false);
             //       CommonMethod.StartSendUnlock();
             #endregion
 
@@ -148,7 +148,7 @@ namespace DetectionProcess.LT
             }
             AddModelAction(model);
             NewCanHelper.MOSControlVoltageEnable(true, false);
-            CommonMethod.SetN8331(13.2);
+
             CommonMethod.Unlock();
             CommonMethod.StartSendUnlock();
  

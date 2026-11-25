@@ -273,7 +273,7 @@ namespace DetectionProcess.LT
                 CommonData.TestCount++;
                 return isSuccess;
             }
-            else if (ConfigHelper.UdsParameters.jiesuo == "T09_M" )
+            else if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
             {
                 //判断是否存在休眠电流流程
                 var tempPar = CommonData.CurrentUserDetects.Select(m => m.Item1).FirstOrDefault(m => m == "SleepingCurrent");
@@ -446,69 +446,22 @@ namespace DetectionProcess.LT
 
 
 
-
-               
-
-
-                model = new TestResult();
-                model.StartTime = DateTime.Now;
-                model.ChildrenItem = "Can唤醒";
-                model.QualifiedValue = ConfigHelper.UdsParameters.GetHX_CAN;
-                model.MeasurementStandard = ConfigHelper.UdsParameters.GetHX_CAN;
-                b1 = CanHX();
-                if (b1 == false)
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
                 {
-                    isSuccess = false;
-                    model.Result = false;
-                }
-                else
-                {
-                    model.Result = true;
+                    // 一级休眠
+                    // 设置供电电压
+
+                    CommonMethod.SetN8331(13.6);
+                    CommonMethod.Sleep(1000);
                 }
 
-                CommonMethod.StartSendAwaken();
-
-                if (ConfigHelper.UdsParameters.jiesuo != "WL_F710S")
-                {
-                    GetWakeSource(model, 5);
-                }
-                //读取唤醒源
-
-                if (NewCanHelper.WakeOrSleep(true) == false)
-                {
-                    LogHelper.ShowMsg("工装唤醒失败");
-                }
-                CommonMethod.Unlock();
-                CommonMethod.StartSendUnlock();
-
-
-
-
-                if (b1 == false)
-                {
-                    isSuccess = false;
-                    //model.Result = false;
-                }
-                else
-                {
-                    //model.Result = true;
-                }
-                model.EndTime = DateTime.Now;
-                if (model.Result == true)
-                {
-                    model.DifferenceVal = "0.000";
-                }
-                else if (model.Result == false)
-                {
-                    model.DifferenceVal = "1.000";
-                }
-                AddModelAction?.Invoke(model);
-
+                #region 电流唤醒
                 model = new TestResult();
                 model.StartTime = DateTime.Now;
                 model.ChildrenItem = "电流唤醒";
                 model.QualifiedValue = ConfigHelper.UdsParameters.GetHX_DL;
                 model.MeasurementStandard = ConfigHelper.UdsParameters.GetHX_DL;
+                // 打开采集回路电流唤醒-休眠会失败
                 b1 = DianLiu();
                 if (b1 == false)
                 {
@@ -519,7 +472,9 @@ namespace DetectionProcess.LT
                 {
                     model.Result = true;
                 }
+                CommonMethod.Sleep(3000);
                 CommonMethod.StartSendAwaken();
+                CommonMethod.Sleep(100);
 
                 if (ConfigHelper.UdsParameters.jiesuo != "WL_F710S")
                 {
@@ -546,23 +501,98 @@ namespace DetectionProcess.LT
                 }
                 AddModelAction?.Invoke(model);
 
-
-
-
-
-                if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
+                // 唤醒后测试
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
                 {
-                    PlayUDSHelper.SetSOC(20);
-                    CommonMethod.Sleep(60000);
+                    // 打开回采回路
+                    this.OopenAcqCircuit();
+                    CommonMethod.Sleep(1000);
+                    AddAfterWakeNzTest("电流", 13.4);
+                    //this.CloseAcqCircuit();
+                    //CommonMethod.Sleep(1000);
                 }
 
+                #endregion
+
+
+                #region CAN唤醒
+                model = new TestResult();
+                model.StartTime = DateTime.Now;
+                model.ChildrenItem = "Can唤醒";
+                model.QualifiedValue = ConfigHelper.UdsParameters.GetHX_CAN;
+                model.MeasurementStandard = ConfigHelper.UdsParameters.GetHX_CAN;
+                b1 = CanHX();
+                if (b1 == false)
+                {
+                    isSuccess = false;
+                    model.Result = false;
+                }
+                else
+                {
+                    model.Result = true;
+                }
+
+                CommonMethod.StartSendAwaken();
+
+                if (ConfigHelper.UdsParameters.jiesuo != "WL_F710S")
+                {
+                    CommonMethod.Sleep(3000);
+                    GetWakeSource(model, 5);
+                }
+                //读取唤醒源
+
+                if (NewCanHelper.WakeOrSleep(true) == false)
+                {
+                    LogHelper.ShowMsg("工装唤醒失败");
+                }
+                CommonMethod.Unlock();
+                CommonMethod.StartSendUnlock();
+
+                if (b1 == false)
+                {
+                    isSuccess = false;
+                    //model.Result = false;
+                }
+                else
+                {
+                    //model.Result = true;
+                }
+                model.EndTime = DateTime.Now;
+                if (model.Result == true)
+                {
+                    model.DifferenceVal = "0.000";
+                }
+                else if (model.Result == false)
+                {
+                    model.DifferenceVal = "1.000";
+                }
+                AddModelAction?.Invoke(model);
+
+                // 唤醒后测试
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    // 打开回采回路，
+
+                    AddAfterWakeNzTest("CAN", 13.4);
+
+                }
+
+                #endregion
+
+
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    // 切换N8331到13V
+                    CommonMethod.SetN8331(13);
+                }
+
+
+                #region 不可帮电唤醒
                 model = new TestResult();
                 model.StartTime = DateTime.Now;
                 model.ChildrenItem = "不可以帮电唤醒测试";
                 model.QualifiedValue = ConfigHelper.UdsParameters.GetHX_CAN;
                 model.MeasurementStandard = ConfigHelper.UdsParameters.GetHX_CAN;
-
-                CommonMethod.SetN8331(12.8);
 
                 b1 = GuoYa(2);
 
@@ -578,7 +608,7 @@ namespace DetectionProcess.LT
                 }
                 CommonMethod.StartSendAwaken();
                 CommonMethod.Sleep(1000);
-                GetWakeSource(model, 5);
+                GetWakeSource(model, 2);
                 if (NewCanHelper.WakeOrSleep(true) == false)
                 {
                     LogHelper.MessageBoxShow("工装唤醒失败");
@@ -598,14 +628,16 @@ namespace DetectionProcess.LT
                     model.DifferenceVal = "1.000";
                 }
                 AddModelAction?.Invoke(model);
+                // 唤醒后测试
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    // 打开回采回路，
 
-                
+                    AddAfterWakeNzTest("不可帮电", 12.8);
+                }
+                #endregion
 
-
-               
-
-
-
+                #region 可以帮电唤醒
                 model = new TestResult();
                 model.StartTime = DateTime.Now;
                 model.ChildrenItem = "可以帮电唤醒测试";
@@ -625,7 +657,7 @@ namespace DetectionProcess.LT
                     //model.Result = true;
                 }
                 CommonMethod.StartSendAwaken();
-                CommonMethod.Sleep(50);
+                CommonMethod.Sleep(1000);
                 GetWakeSource(model, 2);
                 if (NewCanHelper.WakeOrSleep(true) == false)
                 {
@@ -644,8 +676,19 @@ namespace DetectionProcess.LT
                     model.DifferenceVal = "1.000";
                 }
                 AddModelAction?.Invoke(model);
+                // 唤醒后测试
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    // 打开回采回路，
 
+                    AddAfterWakeNzTest("可以帮电", 12.8);
+                }
 
+                #endregion
+                CommonData.IT6322.SetVol(13);
+                CommonMethod.Sleep(1000);
+
+                #region 硬件唤醒
                 model = new TestResult();
                 model.StartTime = DateTime.Now;
                 model.ChildrenItem = "硬件唤醒";
@@ -698,13 +741,26 @@ namespace DetectionProcess.LT
                     model.DifferenceVal = "1.000";
                 }
                 AddModelAction?.Invoke(model);
+                // 唤醒后测试
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    // 打开回采回路，
+
+                    AddAfterWakeNzTest("硬件唤醒", 12.8);
+                }
+                #endregion
 
 
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    // 打开回采回路，
 
+                    this.CloseAcqCircuit();
+
+                }
 
                 CommonMethod.Unlock();
                 PlayUDSHelper.MOSControl(MOSEnum.断开);//MOS断开
-
 
 
 
@@ -720,7 +776,7 @@ namespace DetectionProcess.LT
                 CommonData.TestCount++;
                 return isSuccess;
             }
-            else if ( ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
+            else if (ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
             {
                 //判断是否存在休眠电流流程
                 var tempPar = CommonData.CurrentUserDetects.Select(m => m.Item1).FirstOrDefault(m => m == "SleepingCurrent");
@@ -1220,7 +1276,7 @@ namespace DetectionProcess.LT
                     AddModelAction(item);
                 }
 
-        
+
                 NewCanHelper.MOSControlVoltageEnable(true, false);
                 CommonData.TestCount++;
                 return isSuccess;
@@ -1615,9 +1671,26 @@ namespace DetectionProcess.LT
                 return isSuccess;
             }
 
-            
+
 
         }
+
+        void AddAfterWakeNzTest(string sourceName, double gtNz)
+        {
+            TestResult result = new TestResult();
+            result.ChildrenItem = $"{sourceName}-唤醒后内总测试";
+            result.StartTime = DateTime.Now;
+            double nz = ZCData.NZDY;
+            result.MeasurementStandard = $">{gtNz:F3}";
+
+            result.MeasureVal = nz.ToString("0.000");
+            result.Result = nz > gtNz;
+            result.EndTime = DateTime.Now;
+
+            LogHelper.Debug($"{sourceName}-唤醒后内总:{result.MeasureVal}");
+            AddModelAction?.Invoke(result);
+        }
+
 
         bool XiuMian1068(int level, bool isMOS = false)
         {
@@ -1691,12 +1764,12 @@ namespace DetectionProcess.LT
             CommonMethod.Unlock();
             //Class1.HuanXing(false);
             //发送休眠指令
-            
-            
-            
+
+
+
             if (isMOS)
             {
-               
+
                 if (NewCanHelper.WakeOrSleep(false) == false)
                 {
                     LogHelper.ShowMsg("休眠失败");
@@ -1808,7 +1881,8 @@ namespace DetectionProcess.LT
 
                 model.MeasureVal = ZCData.HXY.ToString();
 
-                LogHelper.ShowMsg(model.MeasureVal);
+                LogHelper.ShowMsg($"唤醒源:{model.MeasureVal}");
+                LogHelper.Debug($"唤醒源:{model.MeasureVal}");
                 model.Result = model.MeasureVal == model.QualifiedValue;
 
             }
@@ -1892,7 +1966,7 @@ namespace DetectionProcess.LT
                 {
                     model.MeasureVal = ZCData.CanHXH97.ToString();
                 }
-               
+
                 model.Result = model.MeasureVal == model.QualifiedValue;
 
             }
@@ -2138,11 +2212,11 @@ namespace DetectionProcess.LT
             #region rtc唤醒
             XiuMian(1);
 
-            if(ConfigHelper.UdsParameters.jiesuo != "RC_PK1B")
+            if (ConfigHelper.UdsParameters.jiesuo != "RC_PK1B")
             {
                 CommonMethod.Sleep(3000);
             }
-            
+
 
             (bool, double) dl;
             dl = CommonMethod.GetSleep1CurrentFromPower(awatiTime: 5, threshold: 3);
@@ -2177,30 +2251,52 @@ namespace DetectionProcess.LT
             List<byte> data = new List<byte>();
             (bool, double) dl;
 
-            CommonMethod.SetN8331(12.8);
+            if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+            {
+                CommonMethod.SetN8331(8);
+                // 电压设置后要求等待9s，因为下面已经等待了1s，所以这里只等8s
+                CommonMethod.Sleep(8000);
+            }
+            else
+            {
+                CommonMethod.SetN8331(12.8);
+            }
             //Class1.HuanXing(false);
             //发送休眠指令
 
-            if (flag== 1)
+            if (flag == 1)
             {
-                if(ConfigHelper.UdsParameters.jiesuo == "T09_M")
+                if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
                 {
-                    CommonData.IT6322.SetVol(13.6);
+                    if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                    {
+                        CommonData.IT6322.SetVol(13.8);
+                    }
+                    else
+                    {
+                        CommonData.IT6322.SetVol(13.6);
+                    }
                 }
                 else
                 {
                     CommonData.IT6322.SetVol(13.5);
                 }
-                
+
 
             }
             else
             {
-                
-               
-                CommonData.IT6322.SetVol(13);
+
+                if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+                {
+                    CommonData.IT6322.SetVol(13.4);
+                }
+                else
+                {
+                    CommonData.IT6322.SetVol(13);
+                }
             }
-            
+
             CommonMethod.Sleep(1000);
 
 
@@ -2217,7 +2313,7 @@ namespace DetectionProcess.LT
             ////二级休眠
             XiuMian(2);
 
-            
+
             dl = CommonMethod.GetSleep2CurrentFromPower(awatiTime: 8, threshold: GetSleepCurrMax("2"));
 
             if (flag == 1)
@@ -2227,30 +2323,36 @@ namespace DetectionProcess.LT
                 {
                     AddSleepCurr("2", dl.Item2);
                     LogHelper.ShowMsg("过压唤醒二级休眠失败");
+                    LogHelper.Debug("过压唤醒二级休眠失败");
 
                 }
                 else
                 {
                     AddSleepCurr("2", dl.Item2);
+                    LogHelper.Debug("过压唤醒二级休眠成功");
                 }
             }
 
 
-            
+
             NewCanHelper.MOSControlVoltageEnable(true, true, false, gd: false);
 
             //控制外电压使能
-         
 
+
+            if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+            {
+                CommonMethod.SetN8331(13);
+            }
             CommonData.IT6322.SetOutput(true);
-          
 
-            if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B"  ||
+
+            if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" ||
                 ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S")
             {
                 CommonMethod.Sleep(10000);
             }
-            else if(ConfigHelper.UdsParameters.jiesuo == "T09-M" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1")
+            else if (ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1")
             {
                 CommonMethod.Sleep(5000);
             }
@@ -2264,8 +2366,8 @@ namespace DetectionProcess.LT
                 CommonMethod.Sleep(2000);
             }
             //控制外电压不使能
-       //     CommonMethod.StartSendAwaken();
-          //  CommonMethod.Sleep(5000);
+            //     CommonMethod.StartSendAwaken();
+            //  CommonMethod.Sleep(5000);
 
             CommonData.IT6322.SetOutput(false);
             NewCanHelper.MOSControlVoltageEnable(true, false, false, gd: false);
@@ -2274,13 +2376,15 @@ namespace DetectionProcess.LT
             if (dl.Item1 == false)
             {
                 LogHelper.ShowMsg("过压唤醒失败");
+                LogHelper.Debug("过压唤醒失败");
                 return false;
             }
             else
             {
                 LogHelper.ShowMsg("过压唤醒成功");
+                LogHelper.Debug("过压唤醒成功");
             }
-       
+
 
             return true;
             #endregion
@@ -2291,6 +2395,13 @@ namespace DetectionProcess.LT
             DateTime now = DateTime.Now;
             List<byte> data = new List<byte>();
             (bool, double) dl;
+            if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+            {
+                CommonMethod.SetN8331(8);
+                // 电压设置后要求等待9s
+                CommonMethod.Sleep(9000);
+            }
+
             if (NewCanHelper.WakeOrSleep(false) == false)
             {
                 LogHelper.ShowMsg("休眠失败");
@@ -2304,7 +2415,7 @@ namespace DetectionProcess.LT
             }
 
             #region 硬件唤醒
-            if(level == 1)
+            if (level == 1)
             {
                 XiuMian(1);
 
@@ -2316,12 +2427,18 @@ namespace DetectionProcess.LT
 
                 dl = CommonMethod.GetSleep2CurrentFromPower(awatiTime: 8, threshold: GetSleepCurrMax("2"));
             }
-            
-           
+
+
             if (dl.Item1 == false)
             {
                 LogHelper.ShowMsg("硬件唤醒休眠失败");
                 return false;
+            }
+
+            if (ConfigHelper.UdsParameters.REPORT == "GAC_V57")
+            {
+                CommonMethod.SetN8331(13);
+                CommonMethod.Sleep(500);
             }
 
             if (NewCanHelper.WakeOrSleep(true) == false)
@@ -2343,7 +2460,7 @@ namespace DetectionProcess.LT
                 LogHelper.ShowMsg("硬件唤醒成功");
             }
 
-            if (ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "CN_D7" ||ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97"|| ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A")
+            if (ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "CN_D7" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A")
             {
                 CommonMethod.Sleep(1000);
             }
@@ -2372,13 +2489,14 @@ namespace DetectionProcess.LT
             {
                 AddSleepCurr("1", dl.Item2);
                 LogHelper.ShowMsg("电流唤醒休眠失败");
+                LogHelper.Debug("电流唤醒休眠失败");
                 return false;
             }
             else
             {
                 AddSleepCurr("1", dl.Item2);
             }
-           
+
             NewCanHelper.MOSControlVoltageEnable(true, false, false, gd: true);
             CommonMethod.Sleep(100);
             //控制电流正向采集
@@ -2404,14 +2522,16 @@ namespace DetectionProcess.LT
             CommonMethod.Sleep(100);
             NewCanHelper.MOSControlVoltageEnable(true, false, false, gd: false);
             dl = CommonMethod.GetWorkCurrentFromPower(awatiTime: 8, threshold: 20);
-            //if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
-            //{
-            //    Thread.Sleep(10000);
-            //}
+            if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
+            {
+                CommonMethod.Sleep(5000);
+            }
             LogHelper.Debug("电流唤醒时间");
             TestResult test = new TestResult();
 
-       
+
+            //CommonMethod.Sleep(5000);
+
 
             CommonData.N69206H.SetOutput(false);
             CommonData.M3905D.SetVoltage(0);
@@ -2419,12 +2539,14 @@ namespace DetectionProcess.LT
             NewCanHelper.CloseTotalCurrentCollection();
 
             LogHelper.ShowMsg("电流唤醒成功");
+            LogHelper.Debug("电流唤醒成功");
             if (dl.Item1 == false)
             {
                 LogHelper.ShowMsg("电流唤醒失败");
+                LogHelper.Debug("电流唤醒失败");
                 return false;
             }
-          
+
             return true;
             #endregion
         }
@@ -2441,7 +2563,12 @@ namespace DetectionProcess.LT
             if (dl.Item1 == false)
             {
                 LogHelper.ShowMsg("Can唤醒休眠失败");
+                LogHelper.Debug("Can唤醒休眠失败");
                 return false;
+            }
+            else
+            {
+                LogHelper.Debug("Can唤醒休眠成功");
             }
             CommonMethod.StartSendAwaken();
 
@@ -2450,13 +2577,15 @@ namespace DetectionProcess.LT
             if (dl.Item1 == false)
             {
                 LogHelper.ShowMsg("Can唤醒失败");
+                LogHelper.Debug("Can唤醒失败");
                 return false;
             }
             else
             {
                 LogHelper.ShowMsg("Can唤醒成功");
+                LogHelper.Debug("Can唤醒成功");
             }
-     //       CommonMethod.Unlock();
+            //       CommonMethod.Unlock();
             //         CommonMethod.StartSendUnlock();
             return true;
             #endregion
@@ -2486,7 +2615,7 @@ namespace DetectionProcess.LT
 
             (bool, double) dl;
             dl = CommonMethod.GetSleep1CurrentFromPower(awatiTime: 3, threshold: 3);
-            AddSleepCurr("1", dl.Item2,"RTC");
+            AddSleepCurr("1", dl.Item2, "RTC");
             if (dl.Item1 == false)
             {
                 //LogHelper.ShowMsg("RTC休眠失败");
@@ -2500,7 +2629,7 @@ namespace DetectionProcess.LT
 
 
                 dl = CommonMethod.GetWorkCurrentFromPower(awatiTime: 8, threshold: 50);
-                AddWorkCurr( dl.Item2, "RTC");
+                AddWorkCurr(dl.Item2, "RTC");
                 if (dl.Item1 == false)
                 {
                     LogHelper.ShowMsg("RTC唤醒失败");
@@ -2560,7 +2689,7 @@ namespace DetectionProcess.LT
 
 
             dl = CommonMethod.GetSleep2CurrentFromPower(awatiTime: 3, threshold: GetSleepCurrMax("2"));
-    
+
             if (flag == 1)
             {
 
@@ -2681,7 +2810,7 @@ namespace DetectionProcess.LT
             }
             CommonMethod.Sleep(1000);
             dl = CommonMethod.GetWorkCurrentFromPower(awatiTime: 1.5, threshold: 50);
-            AddWorkCurr( dl.Item2, "硬线");
+            AddWorkCurr(dl.Item2, "硬线");
             if (dl.Item1 == false)
             {
                 LogHelper.ShowMsg("硬件唤醒失败电流过低");
@@ -2719,7 +2848,7 @@ namespace DetectionProcess.LT
             dl = CommonMethod.GetSleep1CurrentFromPower(awatiTime: 3, threshold: 10);
             if (dl.Item1 == false)
             {
-                AddSleepCurr("1", dl.Item2 , "电流");
+                AddSleepCurr("1", dl.Item2, "电流");
                 LogHelper.ShowMsg("电流唤醒休眠失败");
                 return false;
             }
@@ -2754,7 +2883,7 @@ namespace DetectionProcess.LT
             NewCanHelper.MOSControlVoltageEnable(true, false, false, gd: false);
             CommonMethod.Sleep(500);
             dl = CommonMethod.GetWorkCurrentFromPower(awatiTime: 1.5, threshold: 20);
-            AddWorkCurr( dl.Item2, "电流");
+            AddWorkCurr(dl.Item2, "电流");
             //if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
             //{
             //    Thread.Sleep(10000);
@@ -2797,7 +2926,7 @@ namespace DetectionProcess.LT
             CommonMethod.StartSendAwaken();
             CommonMethod.Sleep(500);
             dl = CommonMethod.GetWorkCurrentFromPower(awatiTime: 1.5, threshold: 20);
-            AddWorkCurr( dl.Item2, "RTC");
+            AddWorkCurr(dl.Item2, "RTC");
             if (dl.Item1 == false)
             {
                 LogHelper.ShowMsg("Can唤醒失败");
@@ -3081,7 +3210,7 @@ namespace DetectionProcess.LT
             }
         }
 
-        public void AddWorkCurr( double curr, string XMN)
+        public void AddWorkCurr(double curr, string XMN)
         {
             var par = CommonData.TestParameters.FirstOrDefault(m => m.MedthodName.ToLower() == "WorkingCurrent".ToLower());
             if (par == null)
@@ -3113,6 +3242,35 @@ namespace DetectionProcess.LT
             {
                 return par.MaxVal.Value;
             }
+        }
+
+        /**
+         * 打开电压/电流采集回路，如果不开，则会掉1v左右电压
+         */
+        public bool OopenAcqCircuit()
+        {
+            List<bool> results = new List<bool>(4);
+            results.Add(CommonData.Relay.SetRelayCard1(18, true));
+            results.Add(CommonData.Relay.SetRelayCard1(19, true));
+            results.Add(CommonData.Relay.SetRelayCard1(20, true));
+            results.Add(CommonData.Relay.SetRelayCard1(21, true));
+            LogHelper.Debug($"电压回采继电器打开:{results.ToArray()}");
+            return results.All(x => x);
+        }
+
+
+        /**
+         * 关闭电压/电流采集回路
+         */
+        public bool CloseAcqCircuit()
+        {
+            List<bool> results = new List<bool>(4);
+            results.Add(CommonData.Relay.SetRelayCard1(18, false));
+            results.Add(CommonData.Relay.SetRelayCard1(19, false));
+            results.Add(CommonData.Relay.SetRelayCard1(20, false));
+            results.Add(CommonData.Relay.SetRelayCard1(21, false));
+            LogHelper.Debug($"电压回采继电器关闭:{results.ToArray()}");
+            return results.All(x => !x);
         }
     }
 }

@@ -1624,7 +1624,7 @@ namespace FCT
                "CurrentCalibration," +
                "CurrentCollection," +
                "WorkingCurrent," +
-                 "MOSSleepKeep," +
+                
                "WakeSourceTest," +
                "SleepingCurrent," +
 
