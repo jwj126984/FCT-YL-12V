@@ -258,6 +258,59 @@ namespace DetectionProcess.LT
                     throw new Exception("MOS 断开失败");
                 }
 
+                // V0.5 岚图 VOYAH：BUCK使能模块测试增加1步 MOS 控断并确认信息
+                //   口径按 MOSControl：充电MOS驱动[11,13]V、放电MOS驱动[0,2]V、ChrgRlySt/DisChrgRlySt=0x0、P+P- [0,3]V
+                if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
+                {
+                    // MOS断开后稳定，按 MOSControl 的 P+P- 读法（外总采样断开、四线）
+                    CommonMethod.Sleep(1500);
+                    NewCanHelper.MOSControlVoltageEnable(true, false, true, true, gd: false);
+                    CommonMethod.Sleep(2000);
+                    double chgDriV05 = PlayUDSHelper.GetMOSChargeVoltage();
+                    double disDriV05 = PlayUDSHelper.GetMOSDischargeVoltage();
+                    double pnV05 = CommonData.NXI_6400.GetVResult();
+
+                    var bm1 = new TestResult();
+                    bm1.ChildrenItem = "BUCK使能-MOS断开 充电MOS驱动电压(V)";
+                    bm1.MeasurementStandard = "[11,13]V";
+                    bm1.MeasureVal = chgDriV05.ToString("0.000");
+                    bm1.QualifiedValue = "[11,13]V";
+                    bm1.Result = chgDriV05 >= 11 && chgDriV05 <= 13;
+                    AddModelAction(bm1);
+
+                    var bm2 = new TestResult();
+                    bm2.ChildrenItem = "BUCK使能-MOS断开 放电MOS驱动电压(V)";
+                    bm2.MeasurementStandard = "[0,2]V";
+                    bm2.MeasureVal = disDriV05.ToString("0.000");
+                    bm2.QualifiedValue = "[0,2]V";
+                    bm2.Result = disDriV05 >= 0 && disDriV05 <= 2;
+                    AddModelAction(bm2);
+
+                    var bm3 = new TestResult();
+                    bm3.ChildrenItem = "BUCK使能-MOS断开 充电MOS状态";
+                    bm3.MeasurementStandard = "0x0:未使能";
+                    bm3.MeasureVal = ZCData.ChargeMOSStateH97.ToString("0");
+                    bm3.QualifiedValue = "0";
+                    bm3.Result = Math.Abs(ZCData.ChargeMOSStateH97) < 0.5;
+                    AddModelAction(bm3);
+
+                    var bm4 = new TestResult();
+                    bm4.ChildrenItem = "BUCK使能-MOS断开 放电MOS状态";
+                    bm4.MeasurementStandard = "0x0:未使能";
+                    bm4.MeasureVal = ZCData.DischargeMOSStateH97.ToString("0");
+                    bm4.QualifiedValue = "0";
+                    bm4.Result = Math.Abs(ZCData.DischargeMOSStateH97) < 0.5;
+                    AddModelAction(bm4);
+
+                    var bm5 = new TestResult();
+                    bm5.ChildrenItem = "BUCK使能-MOS断开 P+P-压差(V)";
+                    bm5.MeasurementStandard = "[0,3]V";
+                    bm5.MeasureVal = pnV05.ToString("0.000");
+                    bm5.QualifiedValue = "[0,3]V";
+                    bm5.Result = pnV05 >= 0 && pnV05 <= 3;
+                    AddModelAction(bm5);
+                }
+
                 //CommonMethod.Unlock();
                 //开启限流模块
                 if (!PlayUDSHelper.StartCurrentLimiting(true))

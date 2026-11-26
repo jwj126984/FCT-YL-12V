@@ -289,6 +289,18 @@ namespace DetectionProcess.LT
                     //  CommonMethod.StartSendUnlock();
                 }
                 //CommonMethod.Unlock();
+
+                // V0.5 岚图 VOYAH：MOS驱动输出测试增加内/外总压、MOS温度判断信号（仅 VOYAH，需守卫）
+                bool isVOYAHV05 = ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97";
+                (double, double) zcClosedV05 = (0, 0);
+                double chgMosTempV05 = 0, disMosTempV05 = 0, nzInstrClosed = 0, wzInstrClosed = 0;
+                double chrgStClosedV05 = 0, dischrgStClosedV05 = 0, chrgStOpenV05 = 0, dischrgStOpenV05 = 0;
+                bool preC1_1 = false, preC1_2 = false, preC1_9 = false, preC1_11 = false, preC2_1 = false, preC2_24 = false;
+                DateTime v05ClosedEnd = DateTime.Now;
+                (double, double) zcOpenV05 = (0, 0);
+                double nzInstrOpen = 0;
+                DateTime v05OpenEnd = DateTime.Now;
+
                 if (PlayUDSHelper.MOSControl(MOSEnum.闭合) == false)
                 {
                     AddModelAction(new TestResult() { ChildrenItem = "MOS控制测试失败", Result = false });
@@ -309,7 +321,35 @@ namespace DetectionProcess.LT
                     fOpenDisChargeVoltage = PlayUDSHelper.GetMOSDischargeVoltage();
                 }
 
-
+                // V0.5 岚图 VOYAH：MOS闭合时读取内/外总压（NXI_6400 实测）与 MOS 温度（温度只读报文）（仅 VOYAH，需守卫）
+                if (isVOYAHV05)
+                {
+                    // 切换继电器前，记录本方法会改动的继电器原状态（Card1: 1/2/9/11，Card2: 1/24），读完后恢复
+                    bool[] _r1 = CommonData.Relay.ReadAllRelayCard1();
+                    bool[] _r2 = CommonData.Relay.ReadAllRelayCard2();
+                    preC1_1 = _r1.Length >= 1 && _r1[0];
+                    preC1_2 = _r1.Length >= 2 && _r1[1];
+                    preC1_9 = _r1.Length >= 9 && _r1[8];
+                    preC1_11 = _r1.Length >= 11 && _r1[10];
+                    preC2_1 = _r2.Length >= 1 && _r2[0];
+                    preC2_24 = _r2.Length >= 24 && _r2[23];
+                    LogHelper.Debug($"[VOYAH][MOSControl] 切换前继电器状态：Card1-1={preC1_1}, Card1-2={preC1_2}, Card1-9={preC1_9}, Card1-11={preC1_11}, Card2-1={preC2_1}, Card2-24={preC2_24}");
+                    // 内总仪器：MOS闭合、内总采样ON、外总OFF（同 VoltageTest afe 口径）
+                    NewCanHelper.MOSControlVoltageEnable(true, false, true, false, false);
+                    CommonMethod.Sleep(200);
+                    nzInstrClosed = CommonData.NXI_6400.GetVResult();
+                    // 外总仪器：MOS闭合、外总采样ON、四线（同 VoltageTest wdy 口径）
+                    NewCanHelper.MOSControlVoltageEnable(true, true, true, true, false);
+                    CommonMethod.Sleep(200);
+                    wzInstrClosed = CommonData.NXI_6400.GetVResult();
+                    // BCU 报文内外总 + MOS 温度（温度只读报文）+ 闭合态 MOS 状态
+                    zcClosedV05 = ZCData.NAndWZDY;
+                    chgMosTempV05 = ZCData.ChargeMOSTemperature;
+                    disMosTempV05 = ZCData.DischargeMOSTemperature;
+                    chrgStClosedV05 = ZCData.ChargeMOSStateH97;
+                    dischrgStClosedV05 = ZCData.DischargeMOSStateH97;
+                    v05ClosedEnd = DateTime.Now;
+                }
 
                 if (PlayUDSHelper.MOSControl(MOSEnum.断开) == false)
                 {
@@ -330,6 +370,37 @@ namespace DetectionProcess.LT
                     wz = CommonData.NXI_6400.GetVResult();
 
 
+                    }
+                    // V0.5 岚图 VOYAH：MOS断开时读取内总压（NXI_6400 实测）、BCU 内外总及 MOS 状态（仅 VOYAH，需守卫）
+                    if (isVOYAHV05)
+                    {
+                        // 内总仪器（断开态：内总采样ON、外总OFF、三线）
+                        NewCanHelper.MOSControlVoltageEnable(true, false, true, false, false);
+                        CommonMethod.Sleep(200);
+                        nzInstrOpen = CommonData.NXI_6400.GetVResult();
+                        // 恢复四线（P+P- 残差已由 wz 读取）
+                        NewCanHelper.MOSControlVoltageEnable(true, false, true, true, gd: false);
+                        zcOpenV05 = ZCData.NAndWZDY;
+                        chrgStOpenV05 = ZCData.ChargeMOSStateH97;
+                        dischrgStOpenV05 = ZCData.DischargeMOSStateH97;
+                        v05OpenEnd = DateTime.Now;
+                        // 电压全部读取完成，恢复切换前的继电器状态（每个设置之间延时 20ms，避免自研板连续切换失效）
+                        CommonData.Relay.SetRelayCard1(1, preC1_1); CommonMethod.Sleep(20);
+                        CommonData.Relay.SetRelayCard1(2, preC1_2); CommonMethod.Sleep(20);
+                        CommonData.Relay.SetRelayCard1(9, preC1_9); CommonMethod.Sleep(20);
+                        CommonData.Relay.SetRelayCard1(11, preC1_11); CommonMethod.Sleep(20);
+                        CommonData.Relay.SetRelayCard2(1, preC2_1); CommonMethod.Sleep(20);
+                        CommonData.Relay.SetRelayCard2(24, preC2_24); CommonMethod.Sleep(20);
+                        // 恢复后重新读取并打印，确认已还原
+                        bool[] _r1a = CommonData.Relay.ReadAllRelayCard1();
+                        bool[] _r2a = CommonData.Relay.ReadAllRelayCard2();
+                        bool aC1_1 = _r1a.Length >= 1 && _r1a[0];
+                        bool aC1_2 = _r1a.Length >= 2 && _r1a[1];
+                        bool aC1_9 = _r1a.Length >= 9 && _r1a[8];
+                        bool aC1_11 = _r1a.Length >= 11 && _r1a[10];
+                        bool aC2_1 = _r2a.Length >= 1 && _r2a[0];
+                        bool aC2_24 = _r2a.Length >= 24 && _r2a[23];
+                        LogHelper.Debug($"[VOYAH][MOSControl] 恢复后继电器状态：Card1-1={aC1_1}, Card1-2={aC1_2}, Card1-9={aC1_9}, Card1-11={aC1_11}, Card2-1={aC2_1}, Card2-24={aC2_24}");
                     }
                     var fCloseDisChargeVoltage = PlayUDSHelper.GetMOSDischargeVoltage();
                 //（断开）充放电P+电压
@@ -374,6 +445,27 @@ namespace DetectionProcess.LT
                     Result("6", false, start.AddSeconds(span * 5), span, wz);
                 }
 
+                // V0.5 岚图 VOYAH：MOS驱动输出测试增加内/外总压、MOS温度、MOS状态判断信号
+                if (isVOYAHV05)
+                {
+                    // 计时：以进入 Start() 的 start 为起点，按“项1耗时 + 项2耗时 + …”顺序累加，
+                    //       末项结束 ≈ 测试值采集完成（添加结果前），累计之和 ≈ 整个 Start() 运行时间
+                    double closedStep = Math.Max(0, (v05ClosedEnd - start).TotalSeconds) / 6.0;
+                    double openStep = Math.Max(0, (v05OpenEnd - v05ClosedEnd).TotalSeconds) / 4.0;
+                    DateTime cT = start;
+                    AddMosDiffResult("内总压（闭合MOS）(V)", nzInstrClosed, zcClosedV05.Item1, 0, 0.1, cT, closedStep); cT = cT.AddSeconds(closedStep);
+                    AddMosDiffResult("外总压（闭合MOS）(V)", wzInstrClosed, zcClosedV05.Item2, 0, 0.1, cT, closedStep); cT = cT.AddSeconds(closedStep);
+                    AddMosSignalResult("充电MOS温度（闭合MOS）(℃)", chgMosTempV05, double.MinValue, 60, "≤60℃", cT, closedStep); cT = cT.AddSeconds(closedStep);
+                    AddMosSignalResult("放电MOS温度（闭合MOS）(℃)", disMosTempV05, double.MinValue, 60, "≤60℃", cT, closedStep); cT = cT.AddSeconds(closedStep);
+                    AddMosStateResult("充电MOS状态（闭合MOS）", chrgStClosedV05, 1, cT, closedStep); cT = cT.AddSeconds(closedStep);
+                    AddMosStateResult("放电MOS状态（闭合MOS）", dischrgStClosedV05, 1, cT, closedStep); cT = cT.AddSeconds(closedStep);
+                    DateTime oT = v05ClosedEnd;
+                    AddMosDiffResult("内总压（断开MOS）(V)", nzInstrOpen, zcOpenV05.Item1, 0, 0.1, oT, openStep); oT = oT.AddSeconds(openStep);
+                    AddMosSignalResult("外总压（断开MOS）(V)", zcOpenV05.Item2, 0, 3, "[0,3]V", oT, openStep); oT = oT.AddSeconds(openStep);
+                    AddMosStateResult("充电MOS状态（断开MOS）", chrgStOpenV05, 0, oT, openStep); oT = oT.AddSeconds(openStep);
+                    AddMosStateResult("放电MOS状态（断开MOS）", dischrgStOpenV05, 0, oT, openStep); oT = oT.AddSeconds(openStep);
+                }
+
                 CommonData.TestCount++;
                 return true;
             }
@@ -396,6 +488,46 @@ namespace DetectionProcess.LT
 
 
 
+                AddModelAction(model);
+            }
+            void AddMosSignalResult(string name, double val, double min, double max, string std, DateTime now, double span)
+            {
+                TestResult model = new TestResult();
+                model.ChildrenItem = name;
+                model.StartTime = now;
+                model.EndTime = now.AddSeconds(span);
+                model.MeasurementStandard = std;
+                model.MeasureVal = val.ToString("0.000");
+                model.QualifiedValue = std;
+                model.Result = val >= min && val <= max;
+                AddModelAction(model);
+            }
+            // 压差判定：0 < |仪器电压(NXI_6400实测) - BCU报文电压| < upper
+            void AddMosDiffResult(string name, double instrument, double bcu, double lower, double upper, DateTime now, double span)
+            {
+                double diff = Math.Abs(instrument - bcu);
+                TestResult model = new TestResult();
+                model.ChildrenItem = name;
+                model.StartTime = now;
+                model.EndTime = now.AddSeconds(span);
+                model.MeasurementStandard = $"0<|供电-报文|<{upper}V";
+                model.MeasureVal = diff.ToString("0.000");
+                model.QualifiedValue = $"{lower}~{upper}";
+                model.DifferenceVal = $"仪器{instrument:0.000}/报文{bcu:0.000}";
+                model.Result = diff > lower && diff < upper;
+                AddModelAction(model);
+            }
+            // MOS 状态判定（0x0:未使能 / 0x1:使能），expected 为期望值
+            void AddMosStateResult(string name, double state, double expected, DateTime now, double span)
+            {
+                TestResult model = new TestResult();
+                model.ChildrenItem = name;
+                model.StartTime = now;
+                model.EndTime = now.AddSeconds(span);
+                model.MeasurementStandard = expected == 0 ? "0x0:未使能" : "0x1:使能";
+                model.MeasureVal = state.ToString("0");
+                model.QualifiedValue = expected.ToString("0");
+                model.Result = Math.Abs(state - expected) < 0.5;
                 AddModelAction(model);
             }
         }

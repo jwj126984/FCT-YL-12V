@@ -311,6 +311,46 @@ namespace Common.UDS
                 return DataParsing.CanDataParsing(GetData(0x580), 24, 1, 1, 0, 5, 0, 1);
             }
         }
+        /// <summary>
+        /// 单体过压唤醒 LBMS_WakeupByCellOverU（0x580 bit29）— V0.5 岚图 VOYAH 新增
+        /// </summary>
+        public static double CellOverUH97
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x580), 29, 1, 1, 0, 5, 0, 1);
+            }
+        }
+        /// <summary>
+        /// 单体欠压唤醒 LBMS_WakeupByHwOverCurrent（0x580 bit30）— V0.5 岚图 VOYAH 新增
+        /// </summary>
+        public static double CellUnderUH97
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x580), 30, 1, 1, 0, 5, 0, 1);
+            }
+        }
+        /// <summary>
+        /// 充电MOS状态 LBMS_ChrgRlySt（0x346 bit32，0x0:未使能/0x1:使能）— V0.5 岚图 VOYAH MOS状态判断
+        /// </summary>
+        public static double ChargeMOSStateH97
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x346), 32, 1, 1, 0, 1);
+            }
+        }
+        /// <summary>
+        /// 放电MOS状态 LBMS_DisChrgRlySt（0x346 bit31，0x0:未使能/0x1:使能）— V0.5 岚图 VOYAH MOS状态判断
+        /// </summary>
+        public static double DischargeMOSStateH97
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x346), 31, 1, 1, 0, 1);
+            }
+        }
         public static double CanHX612
         {
             get

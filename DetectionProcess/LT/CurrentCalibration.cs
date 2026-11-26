@@ -52,6 +52,10 @@ namespace DetectionProcess.LT
                 threshold = 100000;
             }
 
+            // V0.5 岚图 VOYAH（H47A/VAVE-H97）：电流标定 K 值范围下限由 0.92 调整为 0.91
+            bool isVOYAHV05 = ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97";
+            double kalibKMin = isVOYAHV05 ? 0.91 : 0.92;
+
             if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR" ||
                 ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079")
             {
@@ -302,8 +306,8 @@ namespace DetectionProcess.LT
                     var modelTemp = new TestResult();
                     modelTemp.ChildrenItem = $"K值";
                     modelTemp.MeasureVal = a_b.Value.Item1.ToString("0.000");
-                    modelTemp.MeasurementStandard = "[0.92,1.09]";
-                    if (a_b.Value.Item1 >= 0.92 && a_b.Value.Item1 <= 1.09)
+                    modelTemp.MeasurementStandard = $"[{kalibKMin},1.09]";
+                    if (a_b.Value.Item1 >= kalibKMin && a_b.Value.Item1 <= 1.09)
                     {
                         modelTemp.Result = true;
                     }
@@ -944,8 +948,8 @@ namespace DetectionProcess.LT
                                 var modelTemp = new TestResult();
                                 modelTemp.ChildrenItem = $"正向[{CalibrateTempVal[t].Item1}-{CalibrateTempVal[t + 1].Item1}]K";
                                 modelTemp.MeasureVal = K[i, t].ToString("0.000");
-                                modelTemp.MeasurementStandard = "[0.92,1.09]";
-                                if (K[i, t] >= 0.92 && K[i, t] <= 1.09)
+                                modelTemp.MeasurementStandard = $"[{kalibKMin},1.09]";
+                                if (K[i, t] >= kalibKMin && K[i, t] <= 1.09)
                                 {
                                     modelTemp.Result = true;
                                 }
@@ -977,8 +981,8 @@ namespace DetectionProcess.LT
                                 var modelTemp = new TestResult();
                                 modelTemp.ChildrenItem = $"反向[{CalibrateTempVal[t].Item1} - {CalibrateTempVal[t + 1].Item1}]K";
                                 modelTemp.MeasureVal = K[i, t].ToString("0.000");
-                                modelTemp.MeasurementStandard = "[0.92,1.09]";
-                                if (K[i, t] >= 0.92 && K[i, t] <= 1.09)
+                                modelTemp.MeasurementStandard = $"[{kalibKMin},1.09]";
+                                if (K[i, t] >= kalibKMin && K[i, t] <= 1.09)
                                 {
                                     modelTemp.Result = true;
                                 }

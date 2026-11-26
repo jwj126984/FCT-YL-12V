@@ -1672,7 +1672,8 @@ namespace FCT
                 }
                 else if ( jiesuo == "VOYAH_H97" || jiesuo == "VOYAH_H47A")
                 {
-                    detectItems = "CanTRTest,ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,Discur,VoltageTest,BalancedTest,CurrentLimiting,MOSSleepKeep,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeSourceTest,SleepingCurrent,EEPROMTest,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
+                    // V0.5：100A放电（Discur）工步前后各一次 MOS 驱动输出测试（前=流程原有MOSControl，后=Discur后新增）
+                    detectItems = "CanTRTest,ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,Discur,MOSControl,VoltageTest,BalancedTest,CurrentLimiting,MOSSleepKeep,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeSourceTest,SleepingCurrent,EEPROMTest,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
                 }
                 else if (jiesuo == "DF_DH1" || jiesuo == "DF_XY-A" )
                 {

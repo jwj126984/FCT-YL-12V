@@ -1072,6 +1072,92 @@ namespace DetectionProcess.LT
 
 
 
+                // V0.5：增加 0.7A 电流不能唤醒测试（一级休眠，供电 13.6V）
+                if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
+                {
+                    model = new TestResult();
+                    model.StartTime = DateTime.Now;
+                    model.ChildrenItem = "0.7A电流不唤醒";
+                    model.QualifiedValue = "0";
+                    model.MeasurementStandard = "不唤醒(功耗≤0.5mA)";
+                    b1 = NoWake07Adf();
+                    if (b1 == false)
+                    {
+                        isSuccess = false;
+                        model.Result = false;
+                    }
+                    else
+                    {
+                        model.Result = true;
+                    }
+                    CommonMethod.StartSendAwaken();
+                    if (NewCanHelper.WakeOrSleep(true) == false)
+                    {
+                        LogHelper.ShowMsg("工装唤醒失败");
+                    }
+                    CommonMethod.Unlock();
+                    CommonMethod.StartSendUnlock();
+                    model.EndTime = DateTime.Now;
+                    model.DifferenceVal = (model.Result == true) ? "0.000" : "1.000";
+                    AddModelAction?.Invoke(model);
+
+                    // V0.5：增加 单体过压唤醒 测试（一级休眠，供电 13.6V）
+                    model = new TestResult();
+                    model.StartTime = DateTime.Now;
+                    model.ChildrenItem = "单体过压唤醒";
+                    model.QualifiedValue = "1";
+                    model.MeasurementStandard = "1";
+                    b1 = CellOverVoltagedf();
+                    if (b1 == false)
+                    {
+                        isSuccess = false;
+                        model.Result = false;
+                    }
+                    else
+                    {
+                        model.Result = true;
+                    }
+                    CommonMethod.StartSendAwaken();
+                    GetWakeSource(model, 6);
+                    if (NewCanHelper.WakeOrSleep(true) == false)
+                    {
+                        LogHelper.ShowMsg("工装唤醒失败");
+                    }
+                    CommonMethod.Unlock();
+                    CommonMethod.StartSendUnlock();
+                    model.EndTime = DateTime.Now;
+                    model.DifferenceVal = (model.Result == true) ? "0.000" : "1.000";
+                    AddModelAction?.Invoke(model);
+
+                    // V0.5：增加 单体欠压唤醒 测试（一级休眠，供电 13.6V）
+                    model = new TestResult();
+                    model.StartTime = DateTime.Now;
+                    model.ChildrenItem = "单体欠压唤醒";
+                    model.QualifiedValue = "1";
+                    model.MeasurementStandard = "1";
+                    b1 = CellUnderVoltagedf();
+                    if (b1 == false)
+                    {
+                        isSuccess = false;
+                        model.Result = false;
+                    }
+                    else
+                    {
+                        model.Result = true;
+                    }
+                    CommonMethod.StartSendAwaken();
+                    GetWakeSource(model, 7);
+                    if (NewCanHelper.WakeOrSleep(true) == false)
+                    {
+                        LogHelper.ShowMsg("工装唤醒失败");
+                    }
+                    CommonMethod.Unlock();
+                    CommonMethod.StartSendUnlock();
+                    model.EndTime = DateTime.Now;
+                    model.DifferenceVal = (model.Result == true) ? "0.000" : "1.000";
+                    AddModelAction?.Invoke(model);
+                }
+
                 model = new TestResult();
                 model.StartTime = DateTime.Now;
                 model.ChildrenItem = "硬件唤醒一级休眠";
@@ -1972,6 +2058,14 @@ namespace DetectionProcess.LT
                 else if (index == 5)
                 {
                     model.MeasureVal = ZCData.CanHXH97.ToString();
+                }
+                else if (index == 6)
+                {
+                    model.MeasureVal = ZCData.CellOverUH97.ToString();
+                }
+                else if (index == 7)
+                {
+                    model.MeasureVal = ZCData.CellUnderUH97.ToString();
                 }
 
                 model.Result = model.MeasureVal == model.QualifiedValue;
@@ -2949,6 +3043,158 @@ namespace DetectionProcess.LT
             //       CommonMethod.Unlock();
             //         CommonMethod.StartSendUnlock();
             return true;
+            #endregion
+        }
+
+        /// <summary>
+        /// V0.5 岚图 VOYAH：0.7A 电流不能唤醒测试（一级休眠注入 0.7A/2s，应不唤醒，功耗≤0.5mA）
+        /// </summary>
+        public bool NoWake07Adf()
+        {
+            (bool, double) dl;
+            #region 0.7A电流不唤醒
+            LogHelper.Debug("进入0.7A不唤醒测试");
+            XiuMian(1, true); // 一级休眠（MOS闭合，与电流唤醒一致）
+
+            dl = CommonMethod.GetSleep1CurrentFromPower(awatiTime: 3, threshold: 10);
+            if (dl.Item1 == false)
+            {
+                AddSleepCurr("1", dl.Item2, "0.7A");
+                LogHelper.ShowMsg("0.7A休眠失败");
+                return false;
+            }
+            AddSleepCurr("1", dl.Item2, "0.7A");
+
+            // 注入 0.7A 放电电流持续 2s
+            if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR" ||
+                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+            {
+                NewCanHelper.CtrolTotalCurrentCollection(false);
+            }
+            else
+            {
+                NewCanHelper.CtrolTotalCurrentCollection(true);
+            }
+
+            CommonData.N69206H.SetCCMode();
+            CommonMethod.Sleep(100);
+            CommonData.N69206H.SetOutput(true);
+            CommonData.N69206H.SetCCModecur(0.7);
+            CommonData.M3905D.SetVoltage(1);
+            CommonData.M3905D.SetCurrent(0.7);
+            CommonData.M3905D.SetOUTPut(1);
+            CommonMethod.Sleep(2000);
+
+            // 2s 内不应被唤醒（工作电流应保持休眠水平）
+            var work = CommonMethod.GetWorkCurrentFromPower(awatiTime: 2, threshold: 30, threshold1: 60);
+            bool noWake = !work.Item1;
+
+            CommonData.N69206H.SetOutput(false);
+            CommonData.M3905D.SetVoltage(0);
+            CommonData.M3905D.SetOUTPut(0);
+            NewCanHelper.CloseTotalCurrentCollection();
+
+            // 停止注入后仍应保持休眠电流（功耗≤0.5mA）
+            var sleepAfter = CommonMethod.GetSleep1CurrentFromPower(awatiTime: 2, threshold: 10);
+            if (sleepAfter.Item1)
+            {
+                AddSleepCurr("1", sleepAfter.Item2, "0.7A");
+            }
+            if (noWake && sleepAfter.Item1)
+            {
+                LogHelper.ShowMsg("0.7A不唤醒成功");
+                return true;
+            }
+            LogHelper.ShowMsg("0.7A不唤醒失败");
+            return false;
+            #endregion
+        }
+
+        /// <summary>
+        /// V0.5 岚图 VOYAH：单体过压唤醒测试（一级休眠 13.6V/4×3.4V；随机单体 3.65V 不唤醒、3.75V 唤醒，信号 LBMS_WakeupByCellOverU）
+        /// </summary>
+        public bool CellOverVoltagedf()
+        {
+            (bool, double) dl;
+            #region 单体过压唤醒
+            LogHelper.Debug("进入单体过压唤醒测试");
+            CommonMethod.SetN8331(13.6); // 四个单体复位为 3.4V
+            XiuMian(1);
+
+            dl = CommonMethod.GetSleep1CurrentFromPower(awatiTime: 3, threshold: 10);
+            if (dl.Item1 == false)
+            {
+                AddSleepCurr("1", dl.Item2, "过压");
+                LogHelper.ShowMsg("过压唤醒休眠失败");
+                return false;
+            }
+            AddSleepCurr("1", dl.Item2, "过压");
+
+            // 随机一个单体调到 3.65V（1s），不应唤醒
+            CommonData.N8331.SetVol(1, 3.65);
+            CommonMethod.Sleep(1000);
+            var work1 = CommonMethod.GetWorkCurrentFromPower(awatiTime: 1.5, threshold: 30, threshold1: 60);
+            bool noWake = !work1.Item1;
+
+            // 调到 3.75V，应唤醒
+            CommonData.N8331.SetVol(1, 3.75);
+            var work2 = CommonMethod.GetWorkCurrentFromPower(awatiTime: 8, threshold: 30, threshold1: 60);
+            AddWorkCurr(work2.Item2, "过压");
+
+            // 恢复单体电压
+            CommonData.N8331.SetVol(1, 3.4);
+
+            if (noWake && work2.Item1)
+            {
+                LogHelper.ShowMsg("单体过压唤醒成功");
+                return true;
+            }
+            LogHelper.ShowMsg("单体过压唤醒失败");
+            return false;
+            #endregion
+        }
+
+        /// <summary>
+        /// V0.5 岚图 VOYAH：单体欠压唤醒测试（一级休眠 13.6V/4×3.4V；随机单体 1.6V 不唤醒、1.45V 唤醒，信号 LBMS_WakeupByHwOverCurrent）
+        /// </summary>
+        public bool CellUnderVoltagedf()
+        {
+            (bool, double) dl;
+            #region 单体欠压唤醒
+            LogHelper.Debug("进入单体欠压唤醒测试");
+            CommonMethod.SetN8331(13.6); // 四个单体复位为 3.4V
+            XiuMian(1);
+
+            dl = CommonMethod.GetSleep1CurrentFromPower(awatiTime: 3, threshold: 10);
+            if (dl.Item1 == false)
+            {
+                AddSleepCurr("1", dl.Item2, "欠压");
+                LogHelper.ShowMsg("欠压唤醒休眠失败");
+                return false;
+            }
+            AddSleepCurr("1", dl.Item2, "欠压");
+
+            // 随机一个单体调到 1.6V（1s），不应唤醒
+            CommonData.N8331.SetVol(1, 1.6);
+            CommonMethod.Sleep(1000);
+            var work1 = CommonMethod.GetWorkCurrentFromPower(awatiTime: 1.5, threshold: 30, threshold1: 60);
+            bool noWake = !work1.Item1;
+
+            // 调到 1.45V，应唤醒
+            CommonData.N8331.SetVol(1, 1.45);
+            var work2 = CommonMethod.GetWorkCurrentFromPower(awatiTime: 8, threshold: 30, threshold1: 60);
+            AddWorkCurr(work2.Item2, "欠压");
+
+            // 恢复单体电压
+            CommonData.N8331.SetVol(1, 3.4);
+
+            if (noWake && work2.Item1)
+            {
+                LogHelper.ShowMsg("单体欠压唤醒成功");
+                return true;
+            }
+            LogHelper.ShowMsg("单体欠压唤醒失败");
+            return false;
             #endregion
         }
 
