@@ -2253,6 +2253,55 @@ namespace Common.UDS
             return false;
         }
 
+        public static bool VoyahClearResponseMatches(byte[] frame, byte[] expected)
+        {
+            if (frame == null || expected == null || frame.Length < expected.Length + 1 || frame[0] != expected.Length) return false;
+            for (int i = 0; i < expected.Length; i++) if (frame[i + 1] != expected[i]) return false;
+            return true;
+        }
+
+        private static readonly object voyahClearGate = new object();
+        public static bool VoyahClearWithResponse(bool clearAh)
+        {
+            byte[] request = clearAh ? new byte[] { 5, 0x31, 1, 0x64, 0x81, 1, 0, 0 } : new byte[] { 4, 0x14, 0xFF, 0xFF, 0xFF, 0, 0, 0 };
+            byte[] expected = clearAh ? new byte[] { 0x71, 1, 0x64, 0x81, 0 } : new byte[] { 0x54 };
+            byte sid = clearAh ? (byte)0x31 : (byte)0x14;
+            lock (voyahClearGate)
+            {
+                byte[] response = null;
+                using (var received = new ManualResetEvent(false))
+                {
+                    Action<uint, byte[]> handler = (id, data) =>
+                    {
+                        uint rx = uint.Parse(ConfigHelper.UdsParameters.RID, System.Globalization.NumberStyles.HexNumber);
+                        if (id != rx || data == null || data.Length < 2) return;
+                        if (data[1] != sid + 0x40 && !(data.Length >= 3 && data[1] == 0x7F && data[2] == sid)) return;
+                        response = (byte[])data.Clone();
+                        received.Set();
+                    };
+                    try
+                    {
+                        if (_uds == null) throw new InvalidOperationException("产品UDS通道未初始化");
+                        uint tx = uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber);
+                        _uds.ReviceData += handler;
+                        string raw = BitConverter.ToString(request).Replace("-", " ");
+                        LogHelper.Event("io_send", "发送清除UDS请求", new { protocol = "UDS", can_id = "0x" + tx.ToString("X"), data_hex = raw });
+                        if (!_uds.Send(tx, raw, ConfigHelper.Cantype, true, 8, true)) throw new InvalidOperationException("UDS发送失败");
+                        if (!received.WaitOne((int)(CommonData.AwaitTime * 1000))) throw new TimeoutException("清除UDS响应超时");
+                        bool passed = VoyahClearResponseMatches(response, expected);
+                        LogHelper.Event("io_receive", "清除UDS响应", new { protocol = "UDS", can_id = "0x" + ConfigHelper.UdsParameters.RID, data_hex = BitConverter.ToString(response).Replace("-", " "), result = passed ? "pass" : "fail" });
+                        return passed;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogHelper.Event("exception", "清除UDS请求失败", new { message = ex.Message, operation = clearAh ? "clear_ah" : "clear_dtc" }, "Error");
+                        return false;
+                    }
+                    finally { if (_uds != null) _uds.ReviceData -= handler; }
+                }
+            }
+        }
+
         public static bool ClearError()
         {
             LogHelper.Debug("清故障");

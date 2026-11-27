@@ -14,6 +14,15 @@ namespace DetectionProcess.LT
     {
         public override bool Start(IEnumerable<TestParameter> pars)
         {
+            if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
+            {
+                CommonMethod.Unlock();
+                bool passed = PlayUDSHelper.VoyahClearWithResponse(true);
+                AddModelAction(new TestResult { ChildrenItem = "UDS响应清除累计充放电AH结果", QualifiedValue = "1", MeasurementStandard = "1", MeasureVal = passed ? "1" : "0", Result = passed });
+                AddModelAction(new TestResult { ChildrenItem = "清除累积充放电AH", Result = passed });
+                CommonData.TestCount++;
+                return passed;
+            }
             var model = new TestResult() { ChildrenItem = "清除累积充放电AH" };
 
             if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S")

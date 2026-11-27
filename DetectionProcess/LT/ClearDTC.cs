@@ -43,6 +43,19 @@ namespace DetectionProcess.LT
             //   NewCanHelper.SetCellTemperature(45);
 
             var model = new TestResult() { ChildrenItem = "清除故障" };
+            if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
+            {
+                CommonMethod.Unlock();
+                CommonMethod.StopSendUnlock();
+                CommonMethod.Sleep(200);
+                bool passed = PlayUDSHelper.VoyahClearWithResponse(false);
+                model.Result = passed;
+                AddModelAction(new TestResult { ChildrenItem = "UDS响应清除故障结果", QualifiedValue = "1", MeasurementStandard = "1", MeasureVal = passed ? "1" : "0", Result = passed });
+                AddModelAction(model);
+                CommonMethod.StartSendUnlock();
+                CommonData.TestCount++;
+                return passed;
+            }
             //model.
             CommonMethod.Unlock();
             PlayUDSHelper.ClearError();
