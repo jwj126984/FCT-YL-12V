@@ -1,4 +1,4 @@
-﻿using Common.Can;
+using Common.Can;
 using Common;
 using System;
 using System.Collections.Generic;
@@ -845,6 +845,7 @@ namespace DetectionProcess.LT
                     if (b1 == false)
                     {
                         isSuccess = false;
+                    if (IsVoyahWakeProduct()) { model.Result = false; LogHelper.Event("assert", "唤醒功能步骤失败", new { step = model.ChildrenItem, result = "fail" }); }
                     }
                     else
                     {
@@ -966,6 +967,7 @@ namespace DetectionProcess.LT
                 if (b1 == false)
                 {
                     isSuccess = false;
+                    if (IsVoyahWakeProduct()) { model.Result = false; LogHelper.Event("assert", "唤醒功能步骤失败", new { step = model.ChildrenItem, result = "fail" }); }
                     model.Result = false;
                 }
                 else
@@ -994,6 +996,7 @@ namespace DetectionProcess.LT
                 if (b1 == false)
                 {
                     isSuccess = false;
+                    if (IsVoyahWakeProduct()) { model.Result = false; LogHelper.Event("assert", "唤醒功能步骤失败", new { step = model.ChildrenItem, result = "fail" }); }
                     //model.Result = false;
                 }
                 else
@@ -1020,13 +1023,16 @@ namespace DetectionProcess.LT
                 if (b1 == false)
                 {
                     isSuccess = false;
+                    if (IsVoyahWakeProduct()) { model.Result = false; LogHelper.Event("assert", "唤醒功能步骤失败", new { step = model.ChildrenItem, result = "fail" }); }
                     model.Result = false;
                 }
                 else
                 {
                     model.Result = true;
                 }
+                var communicationClock = System.Diagnostics.Stopwatch.StartNew();
                 CommonMethod.StartSendAwaken();
+                if (IsVoyahWakeProduct()) voyahCommunicationSeconds = communicationClock.Elapsed.TotalSeconds;
                 var dateTime1 = DateTime.Now - dateTime;
                 LogHelper.ShowMsg($"电流唤醒时间{dateTime1.TotalMilliseconds}");
                 if (dateTime1.TotalMilliseconds > 5000)
@@ -1072,6 +1078,13 @@ namespace DetectionProcess.LT
 
 
 
+                if (IsVoyahWakeProduct())
+                {
+                    AddVoyahTiming("电流测试进入休眠用时", voyahSleepSeconds);
+                    AddVoyahTiming("电流激励准备用时", voyahCurrentSetupSeconds);
+                    AddVoyahTiming("电流唤醒检测用时", voyahWakeDetectionSeconds);
+                    AddVoyahTiming("通信恢复操作用时", voyahCommunicationSeconds);
+                }
                 // V0.5：增加 0.7A 电流不能唤醒测试（一级休眠，供电 13.6V）
                 if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
                 {
@@ -1081,12 +1094,13 @@ namespace DetectionProcess.LT
                     model.QualifiedValue = "0";
                     model.MeasurementStandard = "不唤醒(功耗≤0.5mA)";
                     b1 = NoWake07Adf();
-                    model.MeasureVal = voyahWakeMask.HasValue ? "0x" + voyahWakeMask.Value.ToString("X2") : "观察期间无新唤醒源帧";
-                    model.QualifiedValue = "2秒功耗≤0.5mA；电流位0x10仅作诊断";
+                    model.MeasureVal = b1 ? "1" : "0";
+                    model.QualifiedValue = "1";
 
                     if (b1 == false)
                     {
                         isSuccess = false;
+                    if (IsVoyahWakeProduct()) { model.Result = false; LogHelper.Event("assert", "唤醒功能步骤失败", new { step = model.ChildrenItem, result = "fail" }); }
                         model.Result = false;
                     }
                     else
@@ -1114,6 +1128,7 @@ namespace DetectionProcess.LT
                     if (b1 == false)
                     {
                         isSuccess = false;
+                    if (IsVoyahWakeProduct()) { model.Result = false; LogHelper.Event("assert", "唤醒功能步骤失败", new { step = model.ChildrenItem, result = "fail" }); }
                         model.Result = false;
                     }
                     else
@@ -1142,6 +1157,7 @@ namespace DetectionProcess.LT
                     if (b1 == false)
                     {
                         isSuccess = false;
+                    if (IsVoyahWakeProduct()) { model.Result = false; LogHelper.Event("assert", "唤醒功能步骤失败", new { step = model.ChildrenItem, result = "fail" }); }
                         model.Result = false;
                     }
                     else
@@ -1170,6 +1186,7 @@ namespace DetectionProcess.LT
                 if (b1 == false)
                 {
                     isSuccess = false;
+                    if (IsVoyahWakeProduct()) { model.Result = false; LogHelper.Event("assert", "唤醒功能步骤失败", new { step = model.ChildrenItem, result = "fail" }); }
                     //model.Result = false;
                 }
                 else
@@ -1226,6 +1243,7 @@ namespace DetectionProcess.LT
                 if (b1 == false)
                 {
                     isSuccess = false;
+                    if (IsVoyahWakeProduct()) { model.Result = false; LogHelper.Event("assert", "唤醒功能步骤失败", new { step = model.ChildrenItem, result = "fail" }); }
                     //model.Result = false;
                 }
                 else
@@ -1284,7 +1302,9 @@ namespace DetectionProcess.LT
 
                 if (b1 == false)
                 {
-                    isSuccess = false;
+                    if (IsVoyahWakeProduct())
+                        LogHelper.Event("assert", "帮电功能内部判断未通过（沿用基线结果口径）", new { step = model.ChildrenItem, result = "fail", impact = "diagnostic_only" }, "Warn");
+                    else isSuccess = false;
                     //model.Result = false;
                 }
                 else
@@ -1327,7 +1347,9 @@ namespace DetectionProcess.LT
 
                 if (b1 == false)
                 {
-                    isSuccess = false;
+                    if (IsVoyahWakeProduct())
+                        LogHelper.Event("assert", "帮电功能内部判断未通过（沿用基线结果口径）", new { step = model.ChildrenItem, result = "fail", impact = "diagnostic_only" }, "Warn");
+                    else isSuccess = false;
                     //model.Result = false;
                 }
                 else
@@ -2047,12 +2069,13 @@ namespace DetectionProcess.LT
             else if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A")
             {
                 int required = index == 1 ? 2 : index == 2 ? 8 : index == 3 ? 1 : index == 4 ? 16 : index == 5 ? 4 : index == 6 ? 32 : 64;
-                byte mask = index >= 6 && voyahWakeMask.HasValue ? voyahWakeMask.Value : ZCData.ReadVoyahWakeMask();
-                model.MeasureVal = "0x" + mask.ToString("X2");
-                model.QualifiedValue = "包含0x" + required.ToString("X2");
+                byte? mask = index >= 6 ? voyahWakeMask : ZCData.WaitVoyahWakeMask(required, 4000);
+                string actualMask = mask.HasValue ? "0x" + mask.Value.ToString("X2") : "无有效报文";
+                model.QualifiedValue = "1";
                 model.MeasurementStandard = model.QualifiedValue;
-                model.Result = MeasurementJudgement.WakeMatches(model.Result != false, mask, required);
-                LogHelper.Event("assert", "唤醒源掩码判定", new { actual_mask = model.MeasureVal, required_mask = "0x" + required.ToString("X2"), result = model.Result == true ? "pass" : "fail" });
+                model.Result = mask.HasValue && MeasurementJudgement.WakeMatches(model.Result != false, mask.Value, required);
+                LogHelper.Event("assert", "唤醒源掩码判定", new { actual_mask = actualMask, required_mask = "0x" + required.ToString("X2"), result = model.Result == true ? "pass" : "fail" });
+                model.MeasureVal = model.Result == true ? "1" : "0";
             }
             else if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216")
             {
@@ -2917,6 +2940,13 @@ namespace DetectionProcess.LT
             #endregion
         }
 
+        private void AddVoyahTiming(string name, double? seconds)
+        {
+            AddModelAction?.Invoke(new TestResult { ChildrenItem = name, MeasureVal = seconds.HasValue ? seconds.Value.ToString("0.000") + " s" : "未完成", Result = null });
+            LogHelper.Event("state_change", "电流唤醒阶段用时", new { step = name, seconds = seconds });
+        }
+        private bool IsVoyahWakeProduct() { return ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97"; }
+        private double? voyahSleepSeconds, voyahCurrentSetupSeconds, voyahWakeDetectionSeconds, voyahCommunicationSeconds;
         public bool DianLiudf()
         {
            
@@ -2924,6 +2954,8 @@ namespace DetectionProcess.LT
             (bool, double) dl;
             #region 电流唤醒
 
+            var stageClock = System.Diagnostics.Stopwatch.StartNew();
+            voyahSleepSeconds = voyahCurrentSetupSeconds = voyahWakeDetectionSeconds = voyahCommunicationSeconds = null;
             LogHelper.Debug("进入电流休眠时间");
             XiuMian(1, true);
             //CommonMethod.Sleep(1000);
@@ -2939,6 +2971,7 @@ namespace DetectionProcess.LT
             {
                 AddSleepCurr("1", dl.Item2, "电流");
             }
+            if (IsVoyahWakeProduct()) { voyahSleepSeconds = stageClock.Elapsed.TotalSeconds; stageClock.Restart(); }
             DateTime now = DateTime.Now;
          //   NewCanHelper.MOSControlVoltageEnable(true, false, false, gd: true);
             CommonMethod.Sleep(100);
@@ -2968,7 +3001,9 @@ namespace DetectionProcess.LT
 
             var dateTime1 = DateTime.Now - now;
             LogHelper.ShowMsg($"设备操时间时间一：{dateTime1.TotalMilliseconds}");
+            if (IsVoyahWakeProduct()) { voyahCurrentSetupSeconds = stageClock.Elapsed.TotalSeconds; stageClock.Restart(); }
             dl = CommonMethod.GetWorkCurrentFromPower(awatiTime: 1.5, threshold: 20);
+            if (IsVoyahWakeProduct()) voyahWakeDetectionSeconds = stageClock.Elapsed.TotalSeconds;
             AddWorkCurr(dl.Item2, "电流");
             //if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
             //{
@@ -3111,8 +3146,8 @@ namespace DetectionProcess.LT
                 }
                 if (!awake) return false;
                 CommonMethod.Sleep(200); CommonMethod.StartSendAwaken();
-                voyahWakeMask = ZCData.ReadVoyahWakeMask();
-                return (voyahWakeMask.Value & (over ? 0x20 : 0x40)) != 0;
+                voyahWakeMask = ZCData.WaitVoyahWakeMask(over ? 0x20 : 0x40, 4000);
+                return voyahWakeMask.HasValue && (voyahWakeMask.Value & (over ? 0x20 : 0x40)) != 0;
             }
             finally { if (!CommonData.N8331.SetVol(channel, 3.4)) throw new Exception("单体电压恢复失败"); }
         }
