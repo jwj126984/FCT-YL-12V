@@ -1,4 +1,4 @@
-using AllData;
+﻿using AllData;
 using Common.Can;
 using Common.SerialportHelper;
 using Common.UDS;
@@ -43,33 +43,35 @@ namespace Common
             _work = work;
         }
         #region 产品相关的 产品唤醒以及解锁
-        static bool awakenStatus = false;//唤醒
+        static readonly object senderGate = new object();
+        static CancellationTokenSource awakenCancel, unlockCancel;
+        static Task awakenTask, unlockTask;
+        static void StopSender(ref CancellationTokenSource cancel, ref Task task)
+        {
+            cancel?.Cancel();
+            if (task != null && !task.Wait(3000)) throw new TimeoutException("周期发送任务未停止");
+            cancel?.Dispose(); cancel = null; task = null;
+        }
         static bool ClearStatus = false;//qingchu
-        static bool unlockStatus = false;//解锁后发的
         /// <summary>
         /// 开始发送唤醒命令
         /// </summary>
         public static void StartSendAwaken()
         {
-            awakenStatus = true;
-
-            Task.Run(async () =>
+            lock (senderGate)
             {
-                while (awakenStatus)
+                if (awakenTask != null && !awakenTask.IsCompleted) return;
+                awakenCancel = new CancellationTokenSource(); var token = awakenCancel.Token;
+                awakenTask = Task.Run(async () =>
                 {
-                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                    try { while (!token.IsCancellationRequested)
                     {
-                        _product?.Send(uint.Parse(ConfigHelper.UdsParameters.HX_ID, System.Globalization.NumberStyles.HexNumber), ConfigHelper.UdsParameters.HX_Data, isCanFd: true, canfdExp: false, 8, lentype: true);
-                    }
-                    else
-                    {
-                        _product?.Send(uint.Parse(ConfigHelper.UdsParameters.HX_ID, System.Globalization.NumberStyles.HexNumber), ConfigHelper.UdsParameters.HX_Data, isCanFd: false, canfdExp: false, 8, lentype: true);
-                    }
-
-
-                    await Task.Delay(200);
-                }
-            });
+                        bool fd = ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B";
+                        _product?.Send(uint.Parse(ConfigHelper.UdsParameters.HX_ID, NumberStyles.HexNumber), ConfigHelper.UdsParameters.HX_Data, isCanFd: fd, canfdExp: false, 8, lentype: true);
+                        await Task.Delay(200, token);
+                    } } catch (OperationCanceledException) { }
+                });
+            }
         }
 
 
@@ -129,36 +131,28 @@ namespace Common
         {
             ClearStatus = false;
         }
-        public static void StopSendAwaken()
-        {
-            awakenStatus = false;
-        }
+        public static void StopSendAwaken() { lock (senderGate) StopSender(ref awakenCancel, ref awakenTask); }
         /// <summary>
         /// 开始发送解锁维持指令
         /// </summary>
         public static void StartSendUnlock()
         {
-            unlockStatus = true;
-
-            Task.Run(async () =>
+            lock (senderGate)
             {
-                while (unlockStatus)
+                if (unlockTask != null && !unlockTask.IsCompleted) return;
+                unlockCancel = new CancellationTokenSource(); var token = unlockCancel.Token;
+                unlockTask = Task.Run(async () =>
                 {
-                    var bytes = new List<byte>() { 0x00 };//会回复
-                    bytes = new List<byte>() { 0x80 };//不会回复
-                                                      //_product.Send(bytes.ToArray(), 0x3E, 0x7DF);
-                                                      //PlayUDSHelper.Send(bytes.ToArray(), 0x3E, 0x7DF,isAwaitAck:false);
-                                                      //_product.Send(0x7DF)
-                    _product?.Send(uint.Parse(ConfigHelper.UdsParameters.WC_ID, System.Globalization.NumberStyles.HexNumber), data: "02 3E 80", isCanFd: true, canfdExp: true, len: 8, true);
-                    LogHelper.Debug("发送 0x7DF 3E 80");
-                    await Task.Delay(2000);
-                }
-            });
+                    try { while (!token.IsCancellationRequested)
+                    {
+                        _product?.Send(uint.Parse(ConfigHelper.UdsParameters.WC_ID, NumberStyles.HexNumber), data: "02 3E 80", isCanFd: true, canfdExp: true, len: 8, true);
+                        LogHelper.Debug("发送 0x7DF 3E 80");
+                        await Task.Delay(2000, token);
+                    } } catch (OperationCanceledException) { }
+                });
+            }
         }
-        public static void StopSendUnlock()
-        {
-            unlockStatus = false;
-        }
+        public static void StopSendUnlock() { lock (senderGate) StopSender(ref unlockCancel, ref unlockTask); }
         #endregion
 
         /// <summary>

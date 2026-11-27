@@ -42,6 +42,14 @@ namespace Common.Can
         
         public event Action<string> Resvice;
         public event Action<uint, byte[]> ReviceData;
+        public event Action<uint, byte[], long, long> ObservedReceive;
+        long receiveSequence;
+        void ObserveReceive(uint id, byte[] data, int length)
+        {
+            var handler = ObservedReceive;
+            if (handler != null) handler(id, data.Take(length).ToArray(), System.Threading.Interlocked.Increment(ref receiveSequence), System.Diagnostics.Stopwatch.GetTimestamp());
+        }
+
 
 
 
@@ -407,6 +415,7 @@ namespace Common.Can
             for (uint i = 0; i < len; ++i)
             {
                 ZCAN_Receive_Data can = data[i];
+                ObserveReceive(GetId(can.frame.can_id), can.frame.data, can.frame.can_dlc);
                 uint id = data[i].frame.can_id;
                 string eff = IsEFF(id) ? "扩展帧" : "标准帧";
                 string rtr = IsRTR(id) ? "远程帧" : "数据帧";
@@ -453,6 +462,7 @@ namespace Common.Can
             for (uint i = 0; i < len; ++i)
             {
                 ZCAN_ReceiveFD_Data canfd = data[i];
+                ObserveReceive(GetId(canfd.frame.can_id), canfd.frame.data, canfd.frame.len);
                 uint id = data[i].frame.can_id;
                 string eff = IsEFF(id) ? "扩展帧" : "标准帧";
                 string rtr = IsRTR(id) ? "远程帧" : "数据帧";
@@ -535,6 +545,7 @@ namespace Common.Can
                         text = String.Format("{0:G}{1:X2} ", text, data_obj.zcanCANFDData.frame.data[j]);
                     }
 
+                    if (!Convert.ToBoolean(data[i].zcanCANFDData.flag & flag.TXECHOED_FLAG)) ObserveReceive(GetId(id), data_obj.zcanCANFDData.frame.data, data_obj.zcanCANFDData.frame.len);
                     ReviceData?.Invoke(GetId(id), data_obj.zcanCANFDData.frame.data);
                 }
                 Resvice?.Invoke(text);

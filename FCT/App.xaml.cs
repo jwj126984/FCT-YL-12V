@@ -21,6 +21,7 @@ namespace FCT
     /// </summary>
     public partial class App : Application
     {
+        protected override void OnExit(ExitEventArgs e) { try { LogHelper.Shutdown(); } finally { base.OnExit(e); } }
         bool isUseLogin = true;
         /// <summary>
         /// 以太网连接状态变化

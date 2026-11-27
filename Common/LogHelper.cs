@@ -1,4 +1,4 @@
-﻿using NPOI.SS.Formula.Functions;
+﻿
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,60 +10,69 @@ namespace Common
 {
     public class LogHelper
     {
-        static string iniFilePath = "";
-        static string dirPath = System.IO.Directory.GetCurrentDirectory() + "\\Logs\\";
-        static object _lock = new object();
+        static readonly object gate = new object();
+        static readonly NLog.LogFactory factory = new NLog.LogFactory();
+        static readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        static readonly System.Threading.AsyncLocal<string[]> context = new System.Threading.AsyncLocal<string[]>();
+        static NLog.Logger logger;
+        static long sequence;
+        public static string FilePath { get; private set; }
+        public static string LastLoggingError { get; private set; }
         static LogHelper()
         {
-            Init();
+            NLog.Common.InternalLogger.LogLevel = NLog.LogLevel.Warn;
+            NLog.Common.InternalLogger.InternalEventOccurred += (sender, e) =>
+            {
+                if (e.Level < NLog.LogLevel.Warn) return;
+                LastLoggingError = e.Message;
+                System.Diagnostics.Trace.TraceError("NLog: " + e.Message);
+                Console.Error.WriteLine("NLog: " + e.Message);
+            };
+            Init(); AppDomain.CurrentDomain.ProcessExit += (s, e) => Shutdown();
         }
-
         public static void Init()
         {
-            if (Directory.Exists(dirPath) == false)
+            lock (gate)
             {
-                Directory.CreateDirectory(dirPath);
+                factory.Flush(TimeSpan.FromSeconds(3));
+                var dir = Path.Combine(Directory.GetCurrentDirectory(), "Logs");
+                Directory.CreateDirectory(dir);
+                string path;
+                do { path = Path.Combine(dir, DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss-fff") + "log.txt"); if (File.Exists(path)) System.Threading.Thread.Sleep(1); } while (File.Exists(path));
+                var target = new NLog.Targets.FileTarget("file") { FileName = path, KeepFileOpen = true,
+                    Encoding = new UTF8Encoding(false), Layout = new NLog.Layouts.JsonLayout { IncludeEventProperties = true, SuppressSpaces = true } };
+                var queue = new NLog.Targets.Wrappers.AsyncTargetWrapper(target, 10000, NLog.Targets.Wrappers.AsyncTargetWrapperOverflowAction.Block);
+                var config = new NLog.Config.LoggingConfiguration();
+                config.AddRule(NLog.LogLevel.Trace, NLog.LogLevel.Fatal, queue);
+                factory.Configuration = config;
+                logger = factory.GetLogger("FCT"); FilePath = path; sequence = 0; clock.Restart();
+                WriteLog($"软件版本：{CommonData.Vision}");
             }
-            iniFilePath = dirPath + "\\" + DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss-fff") + "log.txt";
-            if (!System.IO.File.Exists(iniFilePath))
-            {
-                System.IO.File.Create(iniFilePath).Close();
-            }
-            else
-            {
-                System.IO.File.Delete(iniFilePath);
-                System.IO.File.Create(iniFilePath).Close();
-            }
-            WriteLog($"软件版本：{CommonData.Vision}");
         }
-        public static void WriteLog(string msg, bool isErr = false)
+        public static void WriteLog(string msg, bool isErr = false) { Event("msg", msg, null, isErr ? "Error" : "Info"); }
+        public static void Debug(string msg) { Event("msg", msg, null, "Debug"); }
+        public static void Event(string name, string content, object payload = null, string level = "Info")
         {
-            string data = $"{DateTime.Now}\n{msg}\n\n";
-            if (isErr)
+            lock (gate)
             {
-                data = "Error:" + data;
+                var c = context.Value;
+                var e = new NLog.LogEventInfo(NLog.LogLevel.FromString(level), "FCT", "");
+                e.Properties["timestamp"] = DateTimeOffset.Now.ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz");
+                e.Properties["level"] = level; e.Properties["event"] = name;
+                e.Properties["trace_id"] = c?[0]; e.Properties["flow_name"] = c?[1]; e.Properties["step_name"] = c?[2];
+                e.Properties["seq"] = ++sequence; e.Properties["elapsed_ms"] = clock.Elapsed.TotalMilliseconds;
+                e.Properties["content"] = content ?? ""; e.Properties["payload"] = payload ?? new Dictionary<string, object>();
+                logger.Log(e);
             }
-            lock (_lock)
-            {
-                System.IO.File.AppendAllText(iniFilePath, data);
-
-            }
-            //
         }
-        static bool isDebug = true;
-        public static void Debug(string msg)
+        public static IDisposable Scope(string trace, string flow, string step)
         {
-            string data = $"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff")}\n{msg}\n\n";
-            if (isDebug)
-            {
-                lock (_lock)
-                {
-                    System.IO.File.AppendAllText(iniFilePath, data);
-
-                }
-            }
-
+            var prior = context.Value; context.Value = new[] { trace ?? prior?[0], flow, step };
+            return new Restore(() => context.Value = prior);
         }
+        sealed class Restore : IDisposable { Action action; public Restore(Action a) { action = a; } public void Dispose() { System.Threading.Interlocked.Exchange(ref action, null)?.Invoke(); } }
+        public static void Flush() { factory.Flush(TimeSpan.FromSeconds(3)); }
+        public static void Shutdown() { factory.Flush(TimeSpan.FromSeconds(3)); factory.Shutdown(); }
 
         static object MainWindow = null;
         public static void SetMainWindow(object _MainWindow)

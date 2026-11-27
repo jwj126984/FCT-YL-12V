@@ -1,5 +1,6 @@
-using AllData;
+﻿using AllData;
 using System;
+using System.Linq;
 using System.IO.Ports;
 using System.Text;
 using System.Threading;
@@ -255,7 +256,42 @@ namespace Common.SerialportHelper
         /// <param name="command">命令数据</param>
         /// <param name="expectedResponseLength">期望的响应长度</param>
         /// <returns>响应数据</returns>
+        readonly object transactionGate = new object();
+        readonly System.Diagnostics.Stopwatch transactionClock = System.Diagnostics.Stopwatch.StartNew();
+        long lastEnd = -20;
+        public int MinimumTransactionGapMs { get; set; } = 20;
         private byte[] SendModbusCommand(byte[] command, int expectedResponseLength)
+        {
+            lock (transactionGate)
+            {
+                if (MinimumTransactionGapMs < 11 || MinimumTransactionGapMs > 1000) throw new ArgumentOutOfRangeException(nameof(MinimumTransactionGapMs));
+                int remaining = (int)(MinimumTransactionGapMs - (transactionClock.ElapsedMilliseconds - lastEnd));
+                if (remaining > 0) Thread.Sleep(remaining);
+                bool diagnostics = AllData.ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || AllData.ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97";
+                string requestId = Guid.NewGuid().ToString("N");
+                if (diagnostics) LogHelper.Event("io_send", "继电器命令", new { protocol = "ModbusRTU", request_id = requestId, data_hex = BitConverter.ToString(command.Concat(CalculateCRC16(command)).ToArray()).Replace("-", " "), minimum_gap_ms = MinimumTransactionGapMs });
+                try
+                {
+                    var response = SendModbusCommandCore(command, expectedResponseLength);
+                    var crc = CalculateCRC16(response.Take(response.Length - 2).ToArray());
+                    if (response.Length < 5 || response[0] != command[0] || response[1] != command[1] || response[response.Length-2] != crc[0] || response[response.Length-1] != crc[1])
+                        throw new InvalidOperationException("继电器响应地址/功能码/CRC错误");
+                    if ((command[1] == 0x05 || command[1] == 0x0F) && !response.Take(6).SequenceEqual(command.Take(6)))
+                        throw new InvalidOperationException("继电器响应与请求地址/值不匹配");
+                    if (command[1] == 0x01 && response[2] != expectedResponseLength - 5)
+                        throw new InvalidOperationException("继电器回读字节数错误");
+                    if (diagnostics) LogHelper.Event("io_receive", "继电器响应", new { protocol = "ModbusRTU", request_id = requestId, data_hex = BitConverter.ToString(response).Replace("-", " ") });
+                    return response;
+                }
+                catch (Exception ex)
+                {
+                    if (diagnostics) LogHelper.Event("exception", "继电器事务失败", new { code = "COMM_RESPONSE_INVALID", request_id = requestId, message = ex.Message }, "Error");
+                    throw;
+                }
+                finally { lastEnd = transactionClock.ElapsedMilliseconds; }
+            }
+        }
+        private byte[] SendModbusCommandCore(byte[] command, int expectedResponseLength)
         {
             if (!_serialPort.IsOpen)
             {

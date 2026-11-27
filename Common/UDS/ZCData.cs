@@ -15,6 +15,40 @@ namespace Common.UDS
 
         static CanOperate _cp;
         private static ManualResetEvent _responseReceivedEvent = new ManualResetEvent(false);
+        static readonly object wakeGate = new object();
+        static long wakeSequence, wakeTicks;
+        static byte[] wakeData;
+        static void ObserveWake(uint id, byte[] data, long sequence, long ticks)
+        {
+            if (id != 0x580 || data.Length < 4) return;
+            lock (wakeGate) { wakeData = data; wakeSequence = sequence; wakeTicks = ticks; Monitor.PulseAll(wakeGate); }
+        }
+        public static void BeginVoyahCycle()
+        {
+            lock (wakeGate) LogHelper.Event("state_change", "记录休眠前唤醒标志基线，不清除产品标志", new { target = "wake_mask", action = "baseline", sequence = wakeSequence, actual_mask = wakeData == null ? null : "0x" + wakeData[3].ToString("X2") });
+        }
+        public static long WakeSequence { get { lock (wakeGate) return wakeSequence; } }
+        public static byte? WakeMaskAfter(long after)
+        { lock (wakeGate) return wakeSequence > after && wakeData != null ? (byte?)wakeData[3] : null; }
+        public static byte ReadVoyahWakeMask()
+        {
+            byte[] data; long sequence, ticks;
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            lock (wakeGate)
+            {
+                long after = wakeSequence;
+                while (wakeSequence <= after)
+                {
+                    int left = (int)(CommonData.AwaitTime * 1000 - timer.ElapsedMilliseconds);
+                    if (left <= 0 || !Monitor.Wait(wakeGate, left)) throw new TimeoutException("等待新唤醒源帧超时");
+                }
+                data = (byte[])wakeData.Clone(); sequence = wakeSequence; ticks = wakeTicks;
+            }
+            if (data == null || data.Length < 4) throw new InvalidOperationException("无效的唤醒源帧");
+            byte mask = data[3];
+            LogHelper.Event("io_receive", "读取本次唤醒源帧", new { protocol = "CAN", can_id = "0x580", data_hex = BitConverter.ToString(data).Replace("-", " "), actual_mask = "0x" + mask.ToString("X2"), sequence, received_ticks = ticks });
+            return mask;
+        }
         private static byte[] GetData(uint id=0x372)
         {
             byte[] data = null;
@@ -59,7 +93,10 @@ namespace Common.UDS
         }
         public static void SetCP(CanOperate cp)
         {
+            if (_cp != null) _cp.ObservedReceive -= ObserveWake;
+            lock (wakeGate) { wakeData = null; wakeSequence = 0; }
             _cp = cp;
+            if (_cp != null) _cp.ObservedReceive += ObserveWake;
         }
         /// <summary>
         /// 产品接收数据

@@ -975,6 +975,12 @@ namespace FCT
                                 //var dl = CommonMethod.GetSleep1CurrentFromPower();
                                 //CommonMethod.Sleep(60000);
                                 
+                                    bool structuredVoyah = ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97";
+                                    using (LogHelper.Scope(structuredVoyah ? Guid.NewGuid().ToString("N") : null, null, null))
+                                    {
+                                    if (structuredVoyah) LogHelper.Event("run_start", "开始DUT测试", new { schema_version = 1, app = "FCT-YL-12V", software_version = CommonData.Vision, sn = CommonData.CurrentBarCode, jiesuo = ConfigHelper.UdsParameters.jiesuo, report = ConfigHelper.UdsParameters.REPORT });
+                                    try
+                                    {
                                     for (int i = 0; i < CommonData.CurrentUserDetects.Count; i++)
                                     {
                                         //    LogHelper.ShowMsg($"{CommonData.TestCount}");
@@ -996,11 +1002,24 @@ namespace FCT
                                             continue;
                                         }
 
-                                        temp.Start(pars);
+                                        using (LogHelper.Scope(null, item.Item1, item.Item2 + "#" + i))
+                                        {
+                                            if (structuredVoyah) LogHelper.Event("step_start", "开始测试项");
+                                            int resultOffset = testResults.Count;
+                                            bool stepOk = temp.Start(pars);
+                                            if (structuredVoyah) stepOk &= !testResults.Skip(resultOffset).Any(r => r.Result == false);
+                                            if (structuredVoyah && !stepOk) addResult(new TestResult { ChildrenItem = item.Item2 + "流程失败", Result = false });
+                                            if (structuredVoyah) LogHelper.Event("step_end", "测试项结束", new { result = stepOk ? "pass" : "fail" });
+                                        }
                                     }
-                                
-
-                                    
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        if (structuredVoyah) LogHelper.Event("exception", "DUT测试异常", new { code = "TEST_EXCEPTION", exception_type = ex.GetType().FullName, message = ex.Message, stack = ex.StackTrace }, "Error");
+                                        throw;
+                                    }
+                                    finally { if (structuredVoyah) { LogHelper.Event("run_end", "结束DUT测试", new { result = testResults.Any(r => r.Result == false) ? "fail" : CommonData.TestCount == CommonData.CurrentUserDetects.Count ? "pass" : "interrupted" }); LogHelper.Flush(); } }
+                                    }
                             }
                             catch (ThreadAbortException)
                             {
@@ -1094,7 +1113,9 @@ namespace FCT
 
         private void Window_Closed(object sender, EventArgs e)
         {
-            //App.Current.Shutdown();
+            // Stop transmitters before closing their CAN handles.
+            CommonMethod.StopSendAwaken();
+            CommonMethod.StopSendUnlock();
             uds?.Close();
             operate?.Close();
             deviceOperate?.CloseDevice();
@@ -1200,6 +1221,8 @@ namespace FCT
             #region 显示判断总结果
             if (isStopPressDown == false)
             {
+                if (!string.IsNullOrEmpty(LogHelper.LastLoggingError))
+                    addResult(new TestResult { ChildrenItem = "日志写入异常：" + LogHelper.LastLoggingError, Result = false });
                 var failResult = testResults.FirstOrDefault(m => m.Result == false);
                
               

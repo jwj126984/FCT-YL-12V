@@ -215,7 +215,7 @@ namespace Common.SerialportHelper
                     results1.Add(result);
                 }
 
-                LogHelper.Debug("NXI-6400 获取的结果(单位A)：" + string.Join(",", results1));
+                LogHelper.Debug("NXI-6400 获取的结果(单位" + (isParV == true ? "V" : "A") + ")：" + string.Join(",", results1));
                 ////平均测试结果。
                 //bool enableAdv = true;
                 //if (enableAdv)
@@ -272,6 +272,25 @@ namespace Common.SerialportHelper
             return GetResult().Item1.FirstOrDefault();
         }
 
+        public double ReadCurrentChecked(double range)
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var samples = GetCResult(range).Item1;
+            if (samples == null || samples.Count == 0 || samples.Any(v => double.IsNaN(v) || double.IsInfinity(v)))
+                throw new InvalidOperationException("SAMPLE_INVALID: 电流采样为空或无效");
+            double value = MeasurementJudgement.RequireFirst(samples) * 1000;
+            LogHelper.Event("sample", "采集产品功耗电流", new { device = "NXI-6400", quantity = "supply_current", value, unit = "mA", valid = true, range, range_unit = "A", duration_ms = watch.Elapsed.TotalMilliseconds });
+            return value;
+        }
+        public double ReadVoltageChecked()
+        {
+            SetDCVParam(100); Start();
+            var values = GetResult().Item1;
+            if (values == null || values.Count == 0 || values.Any(v => double.IsNaN(v) || double.IsInfinity(v)))
+                throw new InvalidOperationException("SAMPLE_INVALID: 电压采样为空或无效");
+            LogHelper.Event("sample", "采集电压", new { device = "NXI-6400", quantity = "voltage", value = values[0], unit = "V", valid = true });
+            return MeasurementJudgement.RequireFirst(values);
+        }
         public bool CheckConnect()
         {
             SetDCAParam(3);

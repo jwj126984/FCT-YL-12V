@@ -251,6 +251,7 @@ namespace DetectionProcess.LT
 
 
                 }
+                var mosOffTimerV05 = System.Diagnostics.Stopwatch.StartNew();
                 if (!PlayUDSHelper.MOSControl(MOSEnum.断开))
                 {
                     //LogHelper.MessageBoxShow("MOS 断开失败");
@@ -264,11 +265,14 @@ namespace DetectionProcess.LT
                 {
                     // MOS断开后稳定，按 MOSControl 的 P+P- 读法（外总采样断开、四线）
                     CommonMethod.Sleep(1500);
-                    NewCanHelper.MOSControlVoltageEnable(true, false, true, true, gd: false);
+                    if (!NewCanHelper.MOSControlVoltageEnable(true, false, true, true, gd: false)) throw new Exception("BUCK测量路由切换失败");
                     CommonMethod.Sleep(2000);
                     double chgDriV05 = PlayUDSHelper.GetMOSChargeVoltage();
                     double disDriV05 = PlayUDSHelper.GetMOSDischargeVoltage();
-                    double pnV05 = CommonData.NXI_6400.GetVResult();
+                    double pnV05 = CommonData.NXI_6400.ReadVoltageChecked();
+                    var retryV05 = System.Diagnostics.Stopwatch.StartNew();
+                    while ((pnV05 < 0 || pnV05 > 3) && retryV05.Elapsed.TotalSeconds < 3) pnV05 = CommonData.NXI_6400.ReadVoltageChecked();
+                    LogHelper.Event("state_change", "BUCK断开电压观察，保留稳定等待", new { value = pnV05, unit = "V", duration_ms = retryV05.Elapsed.TotalMilliseconds, since_command_ms = mosOffTimerV05.Elapsed.TotalMilliseconds, code = "TIMING_WARNING" }, "Warn");
 
                     var bm1 = new TestResult();
                     bm1.ChildrenItem = "BUCK使能-MOS断开 充电MOS驱动电压(V)";

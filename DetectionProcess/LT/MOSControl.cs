@@ -301,6 +301,9 @@ namespace DetectionProcess.LT
                 double nzInstrOpen = 0;
                 DateTime v05OpenEnd = DateTime.Now;
 
+                bool snapshotValid = false;
+                try
+                {
                 if (PlayUDSHelper.MOSControl(MOSEnum.闭合) == false)
                 {
                     AddModelAction(new TestResult() { ChildrenItem = "MOS控制测试失败", Result = false });
@@ -327,21 +330,23 @@ namespace DetectionProcess.LT
                     // 切换继电器前，记录本方法会改动的继电器原状态（Card1: 1/2/9/11，Card2: 1/24），读完后恢复
                     bool[] _r1 = CommonData.Relay.ReadAllRelayCard1();
                     bool[] _r2 = CommonData.Relay.ReadAllRelayCard2();
+                    if (_r1 == null || _r1.Length < 24 || _r2 == null || _r2.Length < 32) throw new Exception("继电器快照无效");
                     preC1_1 = _r1.Length >= 1 && _r1[0];
                     preC1_2 = _r1.Length >= 2 && _r1[1];
                     preC1_9 = _r1.Length >= 9 && _r1[8];
                     preC1_11 = _r1.Length >= 11 && _r1[10];
                     preC2_1 = _r2.Length >= 1 && _r2[0];
                     preC2_24 = _r2.Length >= 24 && _r2[23];
+                    snapshotValid = true;
                     LogHelper.Debug($"[VOYAH][MOSControl] 切换前继电器状态：Card1-1={preC1_1}, Card1-2={preC1_2}, Card1-9={preC1_9}, Card1-11={preC1_11}, Card2-1={preC2_1}, Card2-24={preC2_24}");
                     // 内总仪器：MOS闭合、内总采样ON、外总OFF（同 VoltageTest afe 口径）
-                    NewCanHelper.MOSControlVoltageEnable(true, false, true, false, false);
+                    if (!NewCanHelper.MOSControlVoltageEnable(true, false, true, false, false) && isVOYAHV05) throw new Exception("MOS测量路由切换失败");
                     CommonMethod.Sleep(200);
-                    nzInstrClosed = CommonData.NXI_6400.GetVResult();
+                    nzInstrClosed = (isVOYAHV05 ? CommonData.NXI_6400.ReadVoltageChecked() : CommonData.NXI_6400.GetVResult());
                     // 外总仪器：MOS闭合、外总采样ON、四线（同 VoltageTest wdy 口径）
-                    NewCanHelper.MOSControlVoltageEnable(true, true, true, true, false);
+                    if (!NewCanHelper.MOSControlVoltageEnable(true, true, true, true, false) && isVOYAHV05) throw new Exception("MOS测量路由切换失败");
                     CommonMethod.Sleep(200);
-                    wzInstrClosed = CommonData.NXI_6400.GetVResult();
+                    wzInstrClosed = (isVOYAHV05 ? CommonData.NXI_6400.ReadVoltageChecked() : CommonData.NXI_6400.GetVResult());
                     // BCU 报文内外总 + MOS 温度（温度只读报文）+ 闭合态 MOS 状态
                     zcClosedV05 = ZCData.NAndWZDY;
                     chgMosTempV05 = ZCData.ChargeMOSTemperature;
@@ -351,56 +356,41 @@ namespace DetectionProcess.LT
                     v05ClosedEnd = DateTime.Now;
                 }
 
+                var mosOffTimer = System.Diagnostics.Stopwatch.StartNew();
                 if (PlayUDSHelper.MOSControl(MOSEnum.断开) == false)
                 {
                     AddModelAction(new TestResult() { ChildrenItem = "MOS控制测试失败", Result = false });
                     throw new Exception("断开");
                 }
                 CommonMethod.Sleep(1500);
-                NewCanHelper.MOSControlVoltageEnable(true, false, true, true,gd:false);
+                if (!NewCanHelper.MOSControlVoltageEnable(true, false, true, true,gd:false) && isVOYAHV05) throw new Exception("MOS测量路由切换失败");
                 CommonMethod.Sleep(2000);
-                var wz = CommonData.NXI_6400.GetVResult();
-                if (wz > 3)
+                var wz = (isVOYAHV05 ? CommonData.NXI_6400.ReadVoltageChecked() : CommonData.NXI_6400.GetVResult());
+                if (isVOYAHV05)
                 {
-                    if (PlayUDSHelper.MOSControl(MOSEnum.断开) == false)
-                    {
-                        AddModelAction(new TestResult() { ChildrenItem = "MOS控制测试失败", Result = false });
-                        throw new Exception("MOS断开失败");
-                    }
+                    var retry = System.Diagnostics.Stopwatch.StartNew();
+                    while ((wz < 0 || wz > 3) && retry.Elapsed.TotalSeconds < 3) wz = CommonData.NXI_6400.ReadVoltageChecked();
+                    LogHelper.Event("state_change", "MOS断开电压观察", new { value = wz, unit = "V", duration_ms = retry.Elapsed.TotalMilliseconds, since_command_ms = mosOffTimer.Elapsed.TotalMilliseconds, code = "TIMING_WARNING" }, "Warn");
+                }
+                else if (wz > 3)
+                {
+                    if (!PlayUDSHelper.MOSControl(MOSEnum.断开)) throw new Exception("MOS断开失败");
                     wz = CommonData.NXI_6400.GetVResult();
-
-
-                    }
+                }
                     // V0.5 岚图 VOYAH：MOS断开时读取内总压（NXI_6400 实测）、BCU 内外总及 MOS 状态（仅 VOYAH，需守卫）
                     if (isVOYAHV05)
                     {
                         // 内总仪器（断开态：内总采样ON、外总OFF、三线）
-                        NewCanHelper.MOSControlVoltageEnable(true, false, true, false, false);
+                        if (!NewCanHelper.MOSControlVoltageEnable(true, false, true, false, false) && isVOYAHV05) throw new Exception("MOS测量路由切换失败");
                         CommonMethod.Sleep(200);
-                        nzInstrOpen = CommonData.NXI_6400.GetVResult();
+                        nzInstrOpen = (isVOYAHV05 ? CommonData.NXI_6400.ReadVoltageChecked() : CommonData.NXI_6400.GetVResult());
                         // 恢复四线（P+P- 残差已由 wz 读取）
-                        NewCanHelper.MOSControlVoltageEnable(true, false, true, true, gd: false);
+                        if (!NewCanHelper.MOSControlVoltageEnable(true, false, true, true, gd: false) && isVOYAHV05) throw new Exception("MOS测量路由切换失败");
                         zcOpenV05 = ZCData.NAndWZDY;
                         chrgStOpenV05 = ZCData.ChargeMOSStateH97;
                         dischrgStOpenV05 = ZCData.DischargeMOSStateH97;
                         v05OpenEnd = DateTime.Now;
-                        // 电压全部读取完成，恢复切换前的继电器状态（每个设置之间延时 20ms，避免自研板连续切换失效）
-                        CommonData.Relay.SetRelayCard1(1, preC1_1); CommonMethod.Sleep(20);
-                        CommonData.Relay.SetRelayCard1(2, preC1_2); CommonMethod.Sleep(20);
-                        CommonData.Relay.SetRelayCard1(9, preC1_9); CommonMethod.Sleep(20);
-                        CommonData.Relay.SetRelayCard1(11, preC1_11); CommonMethod.Sleep(20);
-                        CommonData.Relay.SetRelayCard2(1, preC2_1); CommonMethod.Sleep(20);
-                        CommonData.Relay.SetRelayCard2(24, preC2_24); CommonMethod.Sleep(20);
-                        // 恢复后重新读取并打印，确认已还原
-                        bool[] _r1a = CommonData.Relay.ReadAllRelayCard1();
-                        bool[] _r2a = CommonData.Relay.ReadAllRelayCard2();
-                        bool aC1_1 = _r1a.Length >= 1 && _r1a[0];
-                        bool aC1_2 = _r1a.Length >= 2 && _r1a[1];
-                        bool aC1_9 = _r1a.Length >= 9 && _r1a[8];
-                        bool aC1_11 = _r1a.Length >= 11 && _r1a[10];
-                        bool aC2_1 = _r2a.Length >= 1 && _r2a[0];
-                        bool aC2_24 = _r2a.Length >= 24 && _r2a[23];
-                        LogHelper.Debug($"[VOYAH][MOSControl] 恢复后继电器状态：Card1-1={aC1_1}, Card1-2={aC1_2}, Card1-9={aC1_9}, Card1-11={aC1_11}, Card2-1={aC2_1}, Card2-24={aC2_24}");
+
                     }
                     var fCloseDisChargeVoltage = PlayUDSHelper.GetMOSDischargeVoltage();
                 //（断开）充放电P+电压
@@ -448,18 +438,18 @@ namespace DetectionProcess.LT
                 // V0.5 岚图 VOYAH：MOS驱动输出测试增加内/外总压、MOS温度、MOS状态判断信号
                 if (isVOYAHV05)
                 {
-                    // 计时：以进入 Start() 的 start 为起点，按“项1耗时 + 项2耗时 + …”顺序累加，
-                    //       末项结束 ≈ 测试值采集完成（添加结果前），累计之和 ≈ 整个 Start() 运行时间
-                    double closedStep = Math.Max(0, (v05ClosedEnd - start).TotalSeconds) / 6.0;
-                    double openStep = Math.Max(0, (v05OpenEnd - v05ClosedEnd).TotalSeconds) / 4.0;
-                    DateTime cT = start;
+                    // 结果标记本组采集完成时刻；单项实际采样时刻由sample事件记录。
+                    //       使用采集完成时刻，不再用均分耗时伪造子项计时
+                    double closedStep = 0;
+                    double openStep = 0;
+                    DateTime cT = v05ClosedEnd;
                     AddMosDiffResult("内总压（闭合MOS）(V)", nzInstrClosed, zcClosedV05.Item1, 0, 0.1, cT, closedStep); cT = cT.AddSeconds(closedStep);
                     AddMosDiffResult("外总压（闭合MOS）(V)", wzInstrClosed, zcClosedV05.Item2, 0, 0.1, cT, closedStep); cT = cT.AddSeconds(closedStep);
                     AddMosSignalResult("充电MOS温度（闭合MOS）(℃)", chgMosTempV05, double.MinValue, 60, "≤60℃", cT, closedStep); cT = cT.AddSeconds(closedStep);
                     AddMosSignalResult("放电MOS温度（闭合MOS）(℃)", disMosTempV05, double.MinValue, 60, "≤60℃", cT, closedStep); cT = cT.AddSeconds(closedStep);
                     AddMosStateResult("充电MOS状态（闭合MOS）", chrgStClosedV05, 1, cT, closedStep); cT = cT.AddSeconds(closedStep);
                     AddMosStateResult("放电MOS状态（闭合MOS）", dischrgStClosedV05, 1, cT, closedStep); cT = cT.AddSeconds(closedStep);
-                    DateTime oT = v05ClosedEnd;
+                    DateTime oT = v05OpenEnd;
                     AddMosDiffResult("内总压（断开MOS）(V)", nzInstrOpen, zcOpenV05.Item1, 0, 0.1, oT, openStep); oT = oT.AddSeconds(openStep);
                     AddMosSignalResult("外总压（断开MOS）(V)", zcOpenV05.Item2, 0, 3, "[0,3]V", oT, openStep); oT = oT.AddSeconds(openStep);
                     AddMosStateResult("充电MOS状态（断开MOS）", chrgStOpenV05, 0, oT, openStep); oT = oT.AddSeconds(openStep);
@@ -468,6 +458,25 @@ namespace DetectionProcess.LT
 
                 CommonData.TestCount++;
                 return true;
+                }
+                finally
+                {
+                    if (snapshotValid)
+                    {
+                        bool restored = true;
+                        restored &= CommonData.Relay.SetRelayCard1(1, preC1_1);
+                        restored &= CommonData.Relay.SetRelayCard1(2, preC1_2);
+                        restored &= CommonData.Relay.SetRelayCard1(9, preC1_9);
+                        restored &= CommonData.Relay.SetRelayCard1(11, preC1_11);
+                        restored &= CommonData.Relay.SetRelayCard2(1, preC2_1);
+                        restored &= CommonData.Relay.SetRelayCard2(24, preC2_24);
+                        var r1 = CommonData.Relay.ReadAllRelayCard1(); var r2 = CommonData.Relay.ReadAllRelayCard2();
+                        restored &= r1 != null && r1.Length >= 24 && r2 != null && r2.Length >= 32 && r1[0] == preC1_1 && r1[1] == preC1_2 && r1[8] == preC1_9 && r1[10] == preC1_11 && r2[0] == preC2_1 && r2[23] == preC2_24;
+                        LogHelper.Event("state_change", "恢复MOS测量继电器", new { action = "restore", success = restored }, restored ? "Info" : "Error");
+                        if (!restored) throw new Exception("RELAY_RESTORE_FAILED: MOS测量路由未恢复");
+                    }
+                }
+
             }
             void Result(string eIndex, bool fh, DateTime now, double span, double m)
             {
@@ -510,11 +519,11 @@ namespace DetectionProcess.LT
                 model.ChildrenItem = name;
                 model.StartTime = now;
                 model.EndTime = now.AddSeconds(span);
-                model.MeasurementStandard = $"0<|供电-报文|<{upper}V";
+                model.MeasurementStandard = $"0≤|供电-报文|≤{upper}V";
                 model.MeasureVal = diff.ToString("0.000");
                 model.QualifiedValue = $"{lower}~{upper}";
                 model.DifferenceVal = $"仪器{instrument:0.000}/报文{bcu:0.000}";
-                model.Result = diff > lower && diff < upper;
+                model.Result = MeasurementJudgement.InRange(diff, lower, upper);
                 AddModelAction(model);
             }
             // MOS 状态判定（0x0:未使能 / 0x1:使能），expected 为期望值
