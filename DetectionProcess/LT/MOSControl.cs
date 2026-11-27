@@ -447,13 +447,13 @@ namespace DetectionProcess.LT
                     AddMosDiffResult("外总压（闭合MOS）(V)", wzInstrClosed, zcClosedV05.Item2, 0, 0.1, cT, closedStep); cT = cT.AddSeconds(closedStep);
                     AddMosSignalResult("充电MOS温度（闭合MOS）(℃)", chgMosTempV05, double.MinValue, 60, "≤60℃", cT, closedStep); cT = cT.AddSeconds(closedStep);
                     AddMosSignalResult("放电MOS温度（闭合MOS）(℃)", disMosTempV05, double.MinValue, 60, "≤60℃", cT, closedStep); cT = cT.AddSeconds(closedStep);
-                    AddMosStateResult("充电MOS状态（闭合MOS）", chrgStClosedV05, 1, cT, closedStep); cT = cT.AddSeconds(closedStep);
-                    AddMosStateResult("放电MOS状态（闭合MOS）", dischrgStClosedV05, 1, cT, closedStep); cT = cT.AddSeconds(closedStep);
+                    AddMosStateResult("充电MOS状态（闭合MOS）", chrgStClosedV05, 0, cT, closedStep); cT = cT.AddSeconds(closedStep);
+                    AddMosStateResult("放电MOS状态（闭合MOS）", dischrgStClosedV05, 0, cT, closedStep); cT = cT.AddSeconds(closedStep);
                     DateTime oT = v05OpenEnd;
                     AddMosDiffResult("内总压（断开MOS）(V)", nzInstrOpen, zcOpenV05.Item1, 0, 0.1, oT, openStep); oT = oT.AddSeconds(openStep);
                     AddMosSignalResult("外总压（断开MOS）(V)", zcOpenV05.Item2, 0, 3, "[0,3]V", oT, openStep); oT = oT.AddSeconds(openStep);
-                    AddMosStateResult("充电MOS状态（断开MOS）", chrgStOpenV05, 0, oT, openStep); oT = oT.AddSeconds(openStep);
-                    AddMosStateResult("放电MOS状态（断开MOS）", dischrgStOpenV05, 0, oT, openStep); oT = oT.AddSeconds(openStep);
+                    AddMosStateResult("充电MOS状态（断开MOS）", chrgStOpenV05, 1, oT, openStep); oT = oT.AddSeconds(openStep);
+                    AddMosStateResult("放电MOS状态（断开MOS）", dischrgStOpenV05, 1, oT, openStep); oT = oT.AddSeconds(openStep);
                 }
 
                 CommonData.TestCount++;
@@ -526,14 +526,14 @@ namespace DetectionProcess.LT
                 model.Result = MeasurementJudgement.InRange(diff, lower, upper);
                 AddModelAction(model);
             }
-            // MOS 状态判定（0x0:未使能 / 0x1:使能），expected 为期望值
+            // 岚图 MOS 状态：0x0为闭合，0x1为断开。
             void AddMosStateResult(string name, double state, double expected, DateTime now, double span)
             {
                 TestResult model = new TestResult();
                 model.ChildrenItem = name;
                 model.StartTime = now;
                 model.EndTime = now.AddSeconds(span);
-                model.MeasurementStandard = expected == 0 ? "0x0:未使能" : "0x1:使能";
+                model.MeasurementStandard = expected == 0 ? "0x0:闭合" : "0x1:断开";
                 model.MeasureVal = state.ToString("0");
                 model.QualifiedValue = expected.ToString("0");
                 model.Result = Math.Abs(state - expected) < 0.5;

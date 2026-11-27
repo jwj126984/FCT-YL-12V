@@ -260,7 +260,7 @@ namespace DetectionProcess.LT
                 }
 
                 // V0.5 岚图 VOYAH：BUCK使能模块测试增加1步 MOS 控断并确认信息
-                //   口径按 MOSControl：充电MOS驱动[11,13]V、放电MOS驱动[0,2]V、ChrgRlySt/DisChrgRlySt=0x0、P+P- [0,3]V
+                //   口径按 MOSControl：充电MOS驱动[11,13]V、放电MOS驱动[0,2]V、MOS状态0x1为断开、P+P- [0,3]V
                 if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
                 {
                     // MOS断开后稳定，按 MOSControl 的 P+P- 读法（外总采样断开、四线）
@@ -292,18 +292,20 @@ namespace DetectionProcess.LT
 
                     var bm3 = new TestResult();
                     bm3.ChildrenItem = "BUCK使能-MOS断开 充电MOS状态";
-                    bm3.MeasurementStandard = "0x0:未使能";
-                    bm3.MeasureVal = ZCData.ChargeMOSStateH97.ToString("0");
-                    bm3.QualifiedValue = "0";
-                    bm3.Result = Math.Abs(ZCData.ChargeMOSStateH97) < 0.5;
+                    double chargeState = ZCData.ChargeMOSStateH97;
+                    bm3.MeasurementStandard = "0x1:断开";
+                    bm3.MeasureVal = chargeState.ToString("0");
+                    bm3.QualifiedValue = "1";
+                    bm3.Result = chargeState == 1;
                     AddModelAction(bm3);
 
                     var bm4 = new TestResult();
                     bm4.ChildrenItem = "BUCK使能-MOS断开 放电MOS状态";
-                    bm4.MeasurementStandard = "0x0:未使能";
-                    bm4.MeasureVal = ZCData.DischargeMOSStateH97.ToString("0");
-                    bm4.QualifiedValue = "0";
-                    bm4.Result = Math.Abs(ZCData.DischargeMOSStateH97) < 0.5;
+                    double dischargeState = ZCData.DischargeMOSStateH97;
+                    bm4.MeasurementStandard = "0x1:断开";
+                    bm4.MeasureVal = dischargeState.ToString("0");
+                    bm4.QualifiedValue = "1";
+                    bm4.Result = dischargeState == 1;
                     AddModelAction(bm4);
 
                     var bm5 = new TestResult();

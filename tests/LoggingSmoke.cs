@@ -29,6 +29,13 @@ public class LoggingSmoke
         Check(!MeasurementJudgement.InRange(5, 0, 0.5), "intermediate current mistaken for sleep");
         Check(!MeasurementJudgement.WakeMatches(false, 0x24, 0x20), "failed negative phase overwritten");
         Check(MeasurementJudgement.WakeMatches(true, 0x24, 0x20) && !MeasurementJudgement.WakeMatches(true, 0x06, 0x20), "mask matching");
+        var closed = new byte[] { 0x68, 0xE3, 0xC6, 0x40, 0xC8 };
+        var open = new byte[] { 0x69, 0x13, 0xC6, 0xC0, 0xC9 };
+        Check(MeasurementJudgement.ReadVoyahMosBit(closed, 32) == 0 && MeasurementJudgement.ReadVoyahMosBit(closed, 31) == 0, "closed frame MOS states");
+        Check(MeasurementJudgement.ReadVoyahMosBit(open, 32) == 1 && MeasurementJudgement.ReadVoyahMosBit(open, 31) == 1, "open frame MOS states");
+        bool shortFrameRejected = false;
+        try { MeasurementJudgement.ReadVoyahMosBit(new byte[4], 32); } catch (InvalidOperationException) { shortFrameRejected = true; }
+        Check(shortFrameRejected, "short MOS frame accepted");
         LogHelper.Debug("中文{原样}\n第二行");
         var ui = new LoggingSmoke(); LogHelper.SetMainWindow(ui); LogHelper.ShowMsg("UI"); Check(ui.Message == "UI", "ShowMsg");
         LogHelper.SetApp(ui); LogHelper.MessageBoxShow("Dialog"); Check(ui.Message == "Dialog", "MessageBoxShow");

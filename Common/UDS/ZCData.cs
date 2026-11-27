@@ -369,24 +369,48 @@ namespace Common.UDS
             }
         }
         /// <summary>
-        /// 充电MOS状态 LBMS_ChrgRlySt（0x346 bit32，0x0:未使能/0x1:使能）— V0.5 岚图 VOYAH MOS状态判断
+        /// 岚图充电MOS状态（0x346 bit32，0x0:闭合/0x1:断开）
         /// </summary>
         public static double ChargeMOSStateH97
         {
             get
             {
-                return DataParsing.CanDataParsing(GetData(0x346), 32, 1, 1, 0, 1);
+                return ReadMosStateWithEvidence("ChargeMOSStateH97", "充电MOS状态", 32);
             }
         }
         /// <summary>
-        /// 放电MOS状态 LBMS_DisChrgRlySt（0x346 bit31，0x0:未使能/0x1:使能）— V0.5 岚图 VOYAH MOS状态判断
+        /// 岚图放电MOS状态（0x346 bit31，0x0:闭合/0x1:断开）
         /// </summary>
         public static double DischargeMOSStateH97
         {
             get
             {
-                return DataParsing.CanDataParsing(GetData(0x346), 31, 1, 1, 0, 1);
+                return ReadMosStateWithEvidence("DischargeMOSStateH97", "放电MOS状态", 31);
             }
+        }
+        static double ReadMosStateWithEvidence(string getter, string signal, int startBit)
+        {
+            // Freeze the exact input used by this getter; do not receive another frame for logging.
+            var data = (byte[])GetData(0x346).Clone();
+            bool isVoyah = ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97";
+            double value = isVoyah ? MeasurementJudgement.ReadVoyahMosBit(data, startBit) : DataParsing.CanDataParsing(data, startBit, 1, 1, 0, 1);
+            if (isVoyah)
+            {
+                LogHelper.Event("io_receive", "MOS状态解析原始数据", new
+                {
+                    protocol = "CAN", can_id = "0x346", getter, signal,
+                    data_hex = BitConverter.ToString(data).Replace("-", " "),
+                    // The legacy receive event exposes a buffer, not the actual frame DLC.
+                    buffer_length = data.Length,
+                    start_bit = startBit, bit_length = 1,
+                    parser = "zero-based, LSB bit numbering",
+                    byte_index = startBit / 8,
+                    bit_index = startBit % 8,
+                    source_byte_hex = "0x" + data[startBit / 8].ToString("X2"),
+                    parsed_value = value
+                });
+            }
+            return value;
         }
         public static double CanHX612
         {
