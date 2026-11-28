@@ -48,10 +48,11 @@ namespace DetectionProcess.LT
                 CommonMethod.Unlock();
                 CommonMethod.StopSendUnlock();
                 CommonMethod.Sleep(200);
-                bool passed = PlayUDSHelper.VoyahClearWithResponse(false);
-                model.Result = passed;
-                AddModelAction(new TestResult { ChildrenItem = "UDS响应清除故障结果", QualifiedValue = "1", MeasurementStandard = "1", MeasureVal = passed ? "1" : "0", Result = passed });
+                bool sent; byte[] response;
+                bool passed = PlayUDSHelper.VoyahClearWithResponse(false, out sent, out response);
+                model.Result = sent;
                 AddModelAction(model);
+                AddModelAction(new TestResult { ChildrenItem = "UDS响应清除故障结果", QualifiedValue = "01 54", MeasurementStandard = "01 54", MeasureVal = ClearAH.FormatClearResponse(response), Result = passed });
                 CommonMethod.StartSendUnlock();
                 CommonData.TestCount++;
                 return passed;

@@ -23,7 +23,15 @@ public static class WakeMaskSmoke
             Thread.Sleep(100); emit(4, 0x04);
             Check(timeout.Result == 0x04, "timeout must report actual last frame");
             Check(ZCData.WaitVoyahWakeMask(0x01, 100) == null, "no frame must remain unknown");
-            Console.WriteLine("PASS: stale frame, delayed target, multi-bit mask, timeout and no-frame cases");
+            var noHelp = Task.Run(() => ZCData.WaitVoyahWakeMask(0x04, 1000, 0x08));
+            Thread.Sleep(100); emit(5, 0x0C);
+            Thread.Sleep(100); Check(!noHelp.IsCompleted, "help wake bit must not pass");
+            emit(6, 0x05);
+            Check(noHelp.Result == 0x05, "CAN set and help clear must pass with other bits");
+            var forbiddenTimeout = Task.Run(() => ZCData.WaitVoyahWakeMask(0x04, 300, 0x08));
+            Thread.Sleep(100); emit(7, 0x0C);
+            Check(forbiddenTimeout.Result == 0x0C, "timeout must retain observed forbidden bit");
+            Console.WriteLine("PASS: stale frame, delayed target, forbidden bit, timeout and no-frame cases");
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }

@@ -17,9 +17,10 @@ namespace DetectionProcess.LT
             if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
             {
                 CommonMethod.Unlock();
-                bool passed = PlayUDSHelper.VoyahClearWithResponse(true);
-                AddModelAction(new TestResult { ChildrenItem = "UDS响应清除累计充放电AH结果", QualifiedValue = "1", MeasurementStandard = "1", MeasureVal = passed ? "1" : "0", Result = passed });
-                AddModelAction(new TestResult { ChildrenItem = "清除累积充放电AH", Result = passed });
+                bool sent; byte[] response;
+                bool passed = PlayUDSHelper.VoyahClearWithResponse(true, out sent, out response);
+                AddModelAction(new TestResult { ChildrenItem = "清除累积充放电AH", Result = sent });
+                AddModelAction(new TestResult { ChildrenItem = "UDS响应清除累计充放电AH结果", QualifiedValue = "05 71 01 64 81 00", MeasurementStandard = "05 71 01 64 81 00", MeasureVal = FormatClearResponse(response), Result = passed });
                 CommonData.TestCount++;
                 return passed;
             }
@@ -73,6 +74,13 @@ namespace DetectionProcess.LT
             }
             CommonData.TestCount++;
             return true;
+        }
+
+        internal static string FormatClearResponse(byte[] response)
+        {
+            if (response == null || response.Length == 0) return "无有效响应";
+            int count = Math.Min(response.Length, 1 + response[0]);
+            return BitConverter.ToString(response, 0, count).Replace("-", " ");
         }
     }
 }

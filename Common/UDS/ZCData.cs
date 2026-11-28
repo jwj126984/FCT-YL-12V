@@ -49,7 +49,7 @@ namespace Common.UDS
             LogHelper.Event("io_receive", "读取本次唤醒源帧", new { protocol = "CAN", can_id = "0x580", data_hex = BitConverter.ToString(data).Replace("-", " "), actual_mask = "0x" + mask.ToString("X2"), sequence, received_ticks = ticks });
             return mask;
         }
-        public static byte? WaitVoyahWakeMask(int requiredMask, int timeoutMs)
+        public static byte? WaitVoyahWakeMask(int requiredMask, int timeoutMs, int forbiddenMask = 0)
         {
             var timer = System.Diagnostics.Stopwatch.StartNew();
             long after;
@@ -75,10 +75,10 @@ namespace Common.UDS
                 last = data[3];
                 received++;
                 LogHelper.Event("io_receive", "等待目标唤醒源帧", new { protocol = "CAN", can_id = "0x580", data_hex = BitConverter.ToString(data).Replace("-", " "), actual_mask = "0x" + last.Value.ToString("X2"), required_mask = "0x" + requiredMask.ToString("X2"), sequence, received_ticks = ticks, duration_ms = timer.ElapsedMilliseconds });
-                if (MeasurementJudgement.WakeMatches(true, last.Value, requiredMask)) break;
+                if (MeasurementJudgement.WakeMatches(true, last.Value, requiredMask) && (last.Value & forbiddenMask) == 0) break;
             } while (timer.ElapsedMilliseconds < timeoutMs);
         Finished:
-            LogHelper.Event("state_change", "目标唤醒源等待结束", new { target = "wake_mask", action = "wait", required_mask = "0x" + requiredMask.ToString("X2"), actual_mask = last.HasValue ? "0x" + last.Value.ToString("X2") : null, received_count = received, duration_ms = timer.ElapsedMilliseconds, success = last.HasValue && MeasurementJudgement.WakeMatches(true, last.Value, requiredMask) });
+            LogHelper.Event("state_change", "目标唤醒源等待结束", new { target = "wake_mask", action = "wait", required_mask = "0x" + requiredMask.ToString("X2"), forbidden_mask = "0x" + forbiddenMask.ToString("X2"), actual_mask = last.HasValue ? "0x" + last.Value.ToString("X2") : null, received_count = received, duration_ms = timer.ElapsedMilliseconds, success = last.HasValue && MeasurementJudgement.WakeMatches(true, last.Value, requiredMask) && (last.Value & forbiddenMask) == 0 });
             return last;
         }
         private static byte[] GetData(uint id=0x372)

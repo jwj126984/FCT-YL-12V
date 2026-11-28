@@ -1094,8 +1094,9 @@ namespace DetectionProcess.LT
                     model.QualifiedValue = "0";
                     model.MeasurementStandard = "不唤醒(功耗≤0.5mA)";
                     b1 = NoWake07Adf();
-                    model.MeasureVal = b1 ? "1" : "0";
-                    model.QualifiedValue = "1";
+                    model.MeasureVal = voyah07MaxCurrent.HasValue ? voyah07MaxCurrent.Value.ToString("0.000000") + " mA" : "-";
+                    model.QualifiedValue = "≤0.5 mA";
+                    model.MeasurementStandard = "2秒内功耗≤0.5 mA";
 
                     if (b1 == false)
                     {
@@ -1115,7 +1116,7 @@ namespace DetectionProcess.LT
                     CommonMethod.Unlock();
                     CommonMethod.StartSendUnlock();
                     model.EndTime = DateTime.Now;
-                    model.DifferenceVal = (model.Result == true) ? "0.000" : "1.000";
+                    model.DifferenceVal = "";
                     AddModelAction?.Invoke(model);
 
                     // V0.5：增加 单体过压唤醒 测试（一级休眠，供电 13.6V）
@@ -1302,9 +1303,7 @@ namespace DetectionProcess.LT
 
                 if (b1 == false)
                 {
-                    if (IsVoyahWakeProduct())
-                        LogHelper.Event("assert", "帮电功能内部判断未通过（沿用基线结果口径）", new { step = model.ChildrenItem, result = "fail", impact = "diagnostic_only" }, "Warn");
-                    else isSuccess = false;
+                    if (!IsVoyahWakeProduct()) isSuccess = false;
                     //model.Result = false;
                 }
                 else
@@ -1313,7 +1312,7 @@ namespace DetectionProcess.LT
                 }
                 CommonMethod.StartSendAwaken();
                 CommonMethod.Sleep(1000);
-                GetWakeSource(model, 5);
+                GetWakeSource(model, 5, IsVoyahWakeProduct());
                 if (NewCanHelper.WakeOrSleep(true) == false)
                 {
                     LogHelper.MessageBoxShow("工装唤醒失败");
@@ -1997,7 +1996,7 @@ namespace DetectionProcess.LT
             }
 
         }
-        void GetWakeSource(TestResult model, int index)
+        void GetWakeSource(TestResult model, int index, bool noHelpWake = false)
         {
             CommonMethod.Sleep(50);
             if (ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" ||
@@ -2069,13 +2068,15 @@ namespace DetectionProcess.LT
             else if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A")
             {
                 int required = index == 1 ? 2 : index == 2 ? 8 : index == 3 ? 1 : index == 4 ? 16 : index == 5 ? 4 : index == 6 ? 32 : 64;
-                byte? mask = index >= 6 ? voyahWakeMask : ZCData.WaitVoyahWakeMask(required, 4000);
+                int forbidden = noHelpWake ? 0x08 : 0;
+                byte? mask = index >= 6 ? voyahWakeMask : ZCData.WaitVoyahWakeMask(required, noHelpWake ? 2000 : 4000, forbidden);
                 string actualMask = mask.HasValue ? "0x" + mask.Value.ToString("X2") : "无有效报文";
-                model.QualifiedValue = "1";
-                model.MeasurementStandard = model.QualifiedValue;
-                model.Result = mask.HasValue && MeasurementJudgement.WakeMatches(model.Result != false, mask.Value, required);
-                LogHelper.Event("assert", "唤醒源掩码判定", new { actual_mask = actualMask, required_mask = "0x" + required.ToString("X2"), result = model.Result == true ? "pass" : "fail" });
-                model.MeasureVal = model.Result == true ? "1" : "0";
+                model.QualifiedValue = "0b" + Convert.ToString(required, 2).PadLeft(8, '0');
+                string signalName = index == 1 ? "RTC" : index == 2 ? "帮电" : index == 3 ? "硬线" : index == 4 ? "电流" : index == 5 ? "CAN" : index == 6 ? "单体过压" : "硬件过流";
+                model.MeasurementStandard = noHelpWake ? "CAN位为1，帮电位为0" : signalName + "位为1";
+                model.Result = mask.HasValue && MeasurementJudgement.WakeMatches(model.Result != false, mask.Value, required) && (mask.Value & forbidden) == 0;
+                LogHelper.Event("assert", "唤醒源掩码判定", new { actual_mask = actualMask, required_mask = "0x" + required.ToString("X2"), forbidden_mask = "0x" + forbidden.ToString("X2"), result = model.Result == true ? "pass" : "fail" });
+                model.MeasureVal = mask.HasValue ? "0b" + Convert.ToString(mask.Value, 2).PadLeft(8, '0') : "无有效报文";
             }
             else if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216")
             {
@@ -3069,13 +3070,15 @@ namespace DetectionProcess.LT
         /// </summary>
         byte? voyahWakeMask;
         System.Diagnostics.Stopwatch voyahSleepClock;
-        bool VoyahObserveSleep(double seconds)
+        double? voyah07MaxCurrent;
+        bool VoyahObserveSleep(double seconds, Action<double> observe = null)
         {
             var timer = System.Diagnostics.Stopwatch.StartNew();
             bool valid = true;
             do
             {
                 double current = CommonData.NXI_6400.ReadCurrentChecked(0.001);
+                observe?.Invoke(current);
                 valid &= MeasurementJudgement.InRange(current, 0, 0.5);
             } while (timer.Elapsed.TotalSeconds < seconds);
             return valid;
@@ -3097,6 +3100,7 @@ namespace DetectionProcess.LT
         public bool NoWake07Adf()
         {
             var timer = new System.Diagnostics.Stopwatch();
+            voyah07MaxCurrent = null;
             try
             {
                 if (!VoyahEnterSleep(true, timer)) return false;
@@ -3107,7 +3111,10 @@ namespace DetectionProcess.LT
                 CommonData.M3905D.SetOUTPut(1);
                 LogHelper.Event("state_change", "开始0.7A激励", new { target = "shunt_current", action = "start", setpoint = 0.7, unit = "A", since_sleep_ms = timer.Elapsed.TotalMilliseconds });
                 long frameAfter = ZCData.WakeSequence;
-                bool noWake = VoyahObserveSleep(2);
+                bool noWake = VoyahObserveSleep(2, current =>
+                {
+                    if (!double.IsNaN(current) && !double.IsInfinity(current) && current >= 0 && (!voyah07MaxCurrent.HasValue || current > voyah07MaxCurrent.Value)) voyah07MaxCurrent = current;
+                });
                 voyahWakeMask = ZCData.WakeMaskAfter(frameAfter);
                 if (timer.Elapsed.TotalSeconds >= 4.5) { LogHelper.Event("exception", "观察窗口可能进入RTC时段", new { code = "OBSERVATION_INTERFERED" }, "Warn"); return false; }
                 LogHelper.Event("assert", "0.7A观察窗口功耗判定", new { quantity = "supply_current", max = 0.5, unit = "mA", result = noWake ? "pass" : "fail" });

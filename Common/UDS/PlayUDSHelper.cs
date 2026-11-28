@@ -2261,8 +2261,10 @@ namespace Common.UDS
         }
 
         private static readonly object voyahClearGate = new object();
-        public static bool VoyahClearWithResponse(bool clearAh)
+        public static bool VoyahClearWithResponse(bool clearAh, out bool sent, out byte[] actualResponse)
         {
+            sent = false;
+            actualResponse = null;
             byte[] request = clearAh ? new byte[] { 5, 0x31, 1, 0x64, 0x81, 1, 0, 0 } : new byte[] { 4, 0x14, 0xFF, 0xFF, 0xFF, 0, 0, 0 };
             byte[] expected = clearAh ? new byte[] { 0x71, 1, 0x64, 0x81, 0 } : new byte[] { 0x54 };
             byte sid = clearAh ? (byte)0x31 : (byte)0x14;
@@ -2287,7 +2289,9 @@ namespace Common.UDS
                         string raw = BitConverter.ToString(request).Replace("-", " ");
                         LogHelper.Event("io_send", "发送清除UDS请求", new { protocol = "UDS", can_id = "0x" + tx.ToString("X"), data_hex = raw });
                         if (!_uds.Send(tx, raw, ConfigHelper.Cantype, true, 8, true)) throw new InvalidOperationException("UDS发送失败");
+                        sent = true;
                         if (!received.WaitOne((int)(CommonData.AwaitTime * 1000))) throw new TimeoutException("清除UDS响应超时");
+                        actualResponse = response;
                         bool passed = VoyahClearResponseMatches(response, expected);
                         LogHelper.Event("io_receive", "清除UDS响应", new { protocol = "UDS", can_id = "0x" + ConfigHelper.UdsParameters.RID, data_hex = BitConverter.ToString(response).Replace("-", " "), result = passed ? "pass" : "fail" });
                         return passed;
