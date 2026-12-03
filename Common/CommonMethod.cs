@@ -369,7 +369,7 @@ namespace Common
                 }
                 else
                 {
-                    currStr = CommonData.NXI_6400.GetCResult(0.1);
+                    currStr = CommonData.NXI_6400.GetCResult(1);
 
                 }
                 double curr = currStr.Item1.FirstOrDefault() * 1000;
@@ -381,7 +381,7 @@ namespace Common
                     {
                         if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S")//五菱这里传入的值不是610是710
                         {
-                            currStr = CommonData.NXI_6400.GetCResult(0.01);
+                            currStr = CommonData.NXI_6400.GetCResult(1);
                             curr = currStr.Item1.FirstOrDefault() * 1000;
                         }
                         else
@@ -393,7 +393,7 @@ namespace Common
                             }
                             else
                             {
-                                currStr = CommonData.NXI_6400.GetCResult(0.001);
+                                currStr = CommonData.NXI_6400.GetCResult(1);
 
                             }
                             curr = currStr.Item1.FirstOrDefault() * 1000;
@@ -446,9 +446,7 @@ namespace Common
                 //if (curr < threshold)
                 if (curr > par.MinVal.Value && curr < par.MaxVal.Value)
                 {
-                    currStr = CommonData.NXI_6400.GetCResult(1);
-                    curr = currStr.Item1.FirstOrDefault() * 1000;
-                    LogHelper.ShowMsg($"2xm{curr}");
+                   
                     return (true, curr);
 
 

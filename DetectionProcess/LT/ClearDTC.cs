@@ -43,7 +43,7 @@ namespace DetectionProcess.LT
             //   NewCanHelper.SetCellTemperature(45);
 
             var model = new TestResult() { ChildrenItem = "清除故障" };
-            if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
+            if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" )
             {
                 CommonMethod.Unlock();
                 CommonMethod.StopSendUnlock();
@@ -69,6 +69,7 @@ namespace DetectionProcess.LT
             if (PlayUDSHelper.ClearError())
             {
                 model.Result = true;
+                model.MeasureVal = "14 FF FF FF";
                 AddModelAction(model);
             }
             else
@@ -79,6 +80,7 @@ namespace DetectionProcess.LT
                     CommonMethod.Sleep(1000);
                     if (PlayUDSHelper.ClearError())
                     {
+                        model.MeasureVal = "14 FF FF FF";
                         model.Result = true;
                         AddModelAction(model);
                         continue;

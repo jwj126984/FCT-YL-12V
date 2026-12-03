@@ -681,9 +681,9 @@ namespace Common.UDS
         {
             get
             {
-                return ( DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.DXT1_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.DXT1_Startbit), int.Parse(ConfigHelper.UdsParameters.DXT1_Len), double.Parse(ConfigHelper.UdsParameters.DXT1_Factor), -40, 125, int.Parse(ConfigHelper.UdsParameters.DXT1_Offset)),
-                DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.DXT2_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.DXT2_Startbit), int.Parse(ConfigHelper.UdsParameters.DXT2_Len), double.Parse(ConfigHelper.UdsParameters.DXT2_Factor), -40, 125, int.Parse(ConfigHelper.UdsParameters.DXT2_Offset)),
-                DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.DXT3_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.DXT3_Startbit), int.Parse(ConfigHelper.UdsParameters.DXT3_Len), double.Parse(ConfigHelper.UdsParameters.DXT3_Factor), -40, 125, int.Parse(ConfigHelper.UdsParameters.DXT3_Offset)));
+                return ( DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.DXT1_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.DXT1_Startbit), int.Parse(ConfigHelper.UdsParameters.DXT1_Len), double.Parse(ConfigHelper.UdsParameters.DXT1_Factor), -1000, 1000, int.Parse(ConfigHelper.UdsParameters.DXT1_Offset)),
+                DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.DXT2_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.DXT2_Startbit), int.Parse(ConfigHelper.UdsParameters.DXT2_Len), double.Parse(ConfigHelper.UdsParameters.DXT2_Factor), -1000, 1000, int.Parse(ConfigHelper.UdsParameters.DXT2_Offset)),
+                DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.DXT3_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.DXT3_Startbit), int.Parse(ConfigHelper.UdsParameters.DXT3_Len), double.Parse(ConfigHelper.UdsParameters.DXT3_Factor), -1000, 1000, int.Parse(ConfigHelper.UdsParameters.DXT3_Offset)));
             }
         }
 
@@ -777,6 +777,21 @@ namespace Common.UDS
             get
             {
                 return DataParsing.CanDataParsing(GetData(0x372), 208, 32, 0.001f, 0, 20);
+            }
+        }
+
+        public static double AHCS
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.AHC_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.AHC_Startbit), int.Parse(ConfigHelper.UdsParameters.AHC_Len), double.Parse(ConfigHelper.UdsParameters.AHC_Factor), 0, 100, int.Parse(ConfigHelper.UdsParameters.AHC_Offset));
+            }
+        }
+        public static double AHFS
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.AHF_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.AHF_Startbit), int.Parse(ConfigHelper.UdsParameters.AHF_Len), double.Parse(ConfigHelper.UdsParameters.AHF_Factor), 0, 100, int.Parse(ConfigHelper.UdsParameters.AHF_Offset));
             }
         }
         #endregion

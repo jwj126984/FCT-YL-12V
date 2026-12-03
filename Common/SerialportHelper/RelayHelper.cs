@@ -832,7 +832,7 @@ namespace Common.SerialportHelper
                 default: return false;
             }
 
-            uint rawValue = (uint)(kohms / 50);
+            uint rawValue = (uint)(kohms *100);
             ushort high = (ushort)(rawValue >> 16);
             ushort low = (ushort)(rawValue & 0xFFFF);
             return WriteMultipleRegisters(startAddress, new ushort[] { high, low }, 0x02);

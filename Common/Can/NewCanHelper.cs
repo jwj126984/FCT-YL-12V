@@ -344,15 +344,16 @@ namespace Common.Can
             {
                 case -35: return 1000;
                 case -30: return 1000;
-                case -20: return 992;
+                case -20: return 790;
                 case -8: return 1000;
                 case 25: return 100;
                 case 40: return 1000;
                 case 44: return 1000;
-                case 45: return 44;
+                case 45: return 48;
                 case 56: return 1000;
-                case 85: return 11;
+                case 85: return 13;
                 case 86: return 1000;
+                case 125: return 4;
                 default: return 100;
             }
         }

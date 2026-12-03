@@ -21,7 +21,7 @@ namespace DetectionProcess.LT
             CommonData.N69206H.SetCCMode();
             M3905D.SetOUTPut(1);
 
-            if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+            if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
             {
                 NewCanHelper.CtrolTotalCurrentCollection(true);
             }

@@ -1248,6 +1248,8 @@ namespace Common.UDS
                 }
             }
         }
+
+        
         public static bool BiaodinC1046((double, double) a_b)
         {
             string data = $"00 17 2E 4B 40 {((ushort)(a_b.Item1 * 1000)).ConvertToFormattedHex(2)} {((uint)(a_b.Item2 * 1000) >> 8).ToString("X2")} {(((uint)(a_b.Item2 * 1000)) & 0xff).ToString("X2")} 03 E8 00 00 03 E8" +
@@ -1317,6 +1319,8 @@ namespace Common.UDS
                 }
             }
         }
+
+        
 
         /// <summary>
         /// 解锁
@@ -2433,6 +2437,10 @@ namespace Common.UDS
                 {
                     bytes1 = HexChange("4b 43");
                 }
+                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                {
+                    bytes1 = HexChange("13 04");
+                }
                 else
                 {
                     bytes1 = HexChange("FD 11");
@@ -2464,6 +2472,10 @@ namespace Common.UDS
                 {
                     bytes1 = HexChange("4b 44");
                 }
+                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                {
+                    bytes1 = HexChange("13 03");
+                }
                 else
                 {
                     bytes1 = HexChange("FD 12");
@@ -2493,6 +2505,10 @@ namespace Common.UDS
             else if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
             {
                 data = $"05 2E 4B 44 {(cur[2]).ToString("X2")} {(cur[3]).ToString("X2")} AA AA";
+            }
+            else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+            {
+                data = $"05 2E 13 03 {(cur[2]).ToString("X2")} {(cur[3]).ToString("X2")} AA AA";
             }
             else
             {
@@ -5275,7 +5291,7 @@ namespace Common.UDS
                     }
                     if (respenson[0] == 0x24)
                     {
-                        for (int i = 1; i < 2; i++)
+                        for (int i = 1; i < 5; i++)
                         {
                             version += (char)respenson[i];
                         }

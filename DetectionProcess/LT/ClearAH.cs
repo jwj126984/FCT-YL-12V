@@ -58,6 +58,32 @@ namespace DetectionProcess.LT
                 CommonData.TestCount++;
                 return true;
             }
+
+            if(ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+            {
+                CommonMethod.Unlock();
+                PlayUDSHelper.ClearAH();
+
+                var ahc = ZCData.AHCS;
+
+                var ahf = ZCData.AHFS;
+
+                model.ChildrenItem = "充电AH数";
+                model.MeasurementStandard = "<1";
+                model.MeasureVal = ahc.ToString();
+                model.Result = ahc < 1;
+                AddModelAction(model);
+
+                model = new TestResult();
+                model.ChildrenItem = "放电AH数";
+                model.MeasurementStandard = "<1";
+                model.MeasureVal = ahf.ToString();
+                model.Result = ahf < 1;
+                AddModelAction(model);
+
+                CommonData.TestCount++;
+                return true;
+            }
             LogHelper.Debug("------清除累积充放电AH------");
             //model.
             CommonMethod.Unlock();

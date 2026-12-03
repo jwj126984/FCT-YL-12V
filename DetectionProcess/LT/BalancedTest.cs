@@ -263,7 +263,7 @@ namespace DetectionProcess.LT
                 CommonData.TestCount++;
                 return true;
             }
-            else if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+            else if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
             {
                 LogHelper.Debug("------均衡测试------");
                 CommonData.Relay.SetRelayCard1(18, true);

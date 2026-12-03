@@ -142,7 +142,7 @@ namespace DetectionProcess.LT
                 }
 
                 if (ConfigHelper.UdsParameters.jiesuo != "ChangAn_B216" && ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390" && ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) != "AVATR" &&
-                    ConfigHelper.UdsParameters.jiesuo != "RC_PK2C")
+                    ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" && ConfigHelper.UdsParameters.jiesuo != "RC_PK1B")
                 {
                     par = pars.FirstOrDefault(m => m.ChildrenItem.ToLower().Contains("限流模块".ToLower()));
                     if (par != null)

@@ -409,6 +409,178 @@ namespace DetectionProcess.LT
             }
 
 
+            if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+            {
+                CommonMethod.Unlock();
+                DateTime start1 = DateTime.Now;
+                PlayUDSHelper.GoToGC();
+                PlayUDSHelper.BiaodinchudyCANFD("13 05");
+                PlayUDSHelper.Reset();
+                CommonMethod.Sleep(1000);
+                NewCanHelper.MOSControlVoltageEnable(true, false);
+                List<(double, double)> currS1 = new List<(double, double)>();
+                List<(double, double)> currS2 = new List<(double, double)>();
+                List<(double, double)> currS3 = new List<(double, double)>();
+                List<(double, double)> currS4 = new List<(double, double)>();
+                for (int i = 0; i < 3; i++)
+                {
+                    CommonData.N8331.SetVol4(i * 0.5 + 2.5);
+                    CommonMethod.Sleep(100);
+                    LogHelper.Debug("回读实际电压后续使用");
+                    var mesV = CommonMethod.GetN8331Vol4(i * 0.5 + 2.5);
+                    CommonMethod.Sleep(1000);
+
+                    var zcdys = ZCData.DYS;
+
+                    if (i == 0)
+                    {
+                        if (Math.Round(zcdys.Item1 - (i * 0.5 + 2.5), 3) < -0.013 || Math.Round(zcdys.Item2 - (i * 0.5 + 2.5), 3) < -0.013 ||
+                            Math.Round(zcdys.Item3 - (i * 0.5 + 2.5), 3) < -0.013 || Math.Round(zcdys.Item4 - (i * 0.5 + 2.5), 3) < -0.013)
+                        {
+                            LogHelper.ShowMsg($"获取的单体电压差1、2、3、4（{zcdys.Item1 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item2 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item3 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item4 - (i * 0.5 + 2.5)}V）");
+                            LogHelper.Debug($"获取的单体电1、2、3、4（{zcdys.Item1}V、" +
+                                $"{zcdys.Item2}V、" +
+                                $"{zcdys.Item3}V、" +
+                                $"{zcdys.Item4}V）");
+                            throw new Exception("获取单体电压超限制");
+                        }
+                        if (Math.Round(zcdys.Item1 - (i * 0.5 + 2.5), 3) > 0.013 || Math.Round(zcdys.Item2 - (i * 0.5 + 2.5), 3) > 0.013 ||
+                            Math.Round(zcdys.Item3 - (i * 0.5 + 2.5), 3) > 0.013 || Math.Round(zcdys.Item4 - (i * 0.5 + 2.5), 3) > 0.013)
+                        {
+                            LogHelper.ShowMsg($"获取的单体电压差1、2、3、4（{zcdys.Item1 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item2 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item3 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item4 - (i * 0.5 + 2.5)}V）");
+                            LogHelper.Debug($"获取的单体电1、2、3、4（{zcdys.Item1}V、" +
+                                $"{zcdys.Item2}V、" +
+                                $"{zcdys.Item3}V、" +
+                                $"{zcdys.Item4}V）");
+                            throw new Exception("获取单体电压超限制");
+                        }
+                    }
+
+                    if (i == 1)
+                    {
+                        if (Math.Round(zcdys.Item1 - (i * 0.5 + 2.5), 3) < -0.013 || Math.Round(zcdys.Item2 - (i * 0.5 + 2.5), 3) < -0.013 ||
+                            Math.Round(zcdys.Item3 - (i * 0.5 + 2.5), 3) < -0.013 || Math.Round(zcdys.Item4 - (i * 0.5 + 2.5), 3) < -0.013)
+                        {
+                            LogHelper.ShowMsg($"获取的单体电压差1、2、3、4（{zcdys.Item1 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item2 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item3 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item4 - (i * 0.5 + 2.5)}V）");
+                            LogHelper.Debug($"获取的单体电1、2、3、4（{zcdys.Item1}V、" +
+                                $"{zcdys.Item2}V、" +
+                                $"{zcdys.Item3}V、" +
+                                $"{zcdys.Item4}V）");
+                            throw new Exception("获取单体电压超限制");
+                        }
+                        if (Math.Round(zcdys.Item1 - (i * 0.5 + 2.5), 3) > 0.013 || Math.Round(zcdys.Item2 - (i * 0.5 + 2.5), 3) > 0.013 ||
+                            Math.Round(zcdys.Item3 - (i * 0.5 + 2.5), 3) > 0.013 || Math.Round(zcdys.Item4 - (i * 0.5 + 2.5), 3) > 0.013)
+                        {
+                            LogHelper.ShowMsg($"获取的单体电压差1、2、3、4（{zcdys.Item1 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item2 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item3 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item4 - (i * 0.5 + 2.5)}V）");
+                            LogHelper.Debug($"获取的单体电1、2、3、4（{zcdys.Item1}V、" +
+                                $"{zcdys.Item2}V、" +
+                                $"{zcdys.Item3}V、" +
+                                $"{zcdys.Item4}V）");
+                            throw new Exception("获取单体电压超限制");
+                        }
+                    }
+
+                    if (i == 2)
+                    {
+                        if (Math.Round(zcdys.Item1 - (i * 0.5 + 2.5), 3) < -0.014 || Math.Round(zcdys.Item2 - (i * 0.5 + 2.5), 3) < -0.014 ||
+                            Math.Round(zcdys.Item3 - (i * 0.5 + 2.5), 3) < -0.014 || Math.Round(zcdys.Item4 - (i * 0.5 + 2.5), 3) < -0.014)
+                        {
+                            LogHelper.ShowMsg($"获取的单体电压差1、2、3、4（{zcdys.Item1 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item2 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item3 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item4 - (i * 0.5 + 2.5)}V）");
+                            LogHelper.Debug($"获取的单体电1、2、3、4（{zcdys.Item1}V、" +
+                                $"{zcdys.Item2}V、" +
+                                $"{zcdys.Item3}V、" +
+                                $"{zcdys.Item4}V）");
+                            throw new Exception("获取单体电压超限制");
+                        }
+                        if (Math.Round(zcdys.Item1 - (i * 0.5 + 2.5), 3) > 0.014 || Math.Round(zcdys.Item2 - (i * 0.5 + 2.5), 3) > 0.014 ||
+                            Math.Round(zcdys.Item3 - (i * 0.5 + 2.5), 3) > 0.014 || Math.Round(zcdys.Item4 - (i * 0.5 + 2.5), 3) > 0.014)
+                        {
+                            LogHelper.ShowMsg($"获取的单体电压差1、2、3、4（{zcdys.Item1 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item2 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item3 - (i * 0.5 + 2.5)}V、" +
+                                $"{zcdys.Item4 - (i * 0.5 + 2.5)}V）");
+                            LogHelper.Debug($"获取的单体电1、2、3、4（{zcdys.Item1}V、" +
+                                $"{zcdys.Item2}V、" +
+                                $"{zcdys.Item3}V、" +
+                                $"{zcdys.Item4}V）");
+                            throw new Exception("获取单体电压超限制");
+                        }
+                    }
+
+                    currS1.Add((mesV[0], zcdys.Item1));
+                    currS2.Add((mesV[1], zcdys.Item2));
+                    currS3.Add((mesV[2], zcdys.Item3));
+                    currS4.Add((mesV[3], zcdys.Item4));
+                }
+                var a_b1 = GetAAndB(currS1.Select(m => m.Item2).ToArray(), currS1.Select(m => m.Item1).ToArray());
+                var a_b2 = GetAAndB(currS2.Select(m => m.Item2).ToArray(), currS2.Select(m => m.Item1).ToArray());
+                var a_b3 = GetAAndB(currS3.Select(m => m.Item2).ToArray(), currS3.Select(m => m.Item1).ToArray());
+                var a_b4 = GetAAndB(currS4.Select(m => m.Item2).ToArray(), currS4.Select(m => m.Item1).ToArray());
+                CommonMethod.Unlock();
+                PlayUDSHelper.GoToGC();
+
+                PlayUDSHelper.BiaodindyCANFD(a_b1.Value, a_b2.Value, a_b3.Value, a_b4.Value, "13 05");
+                CommonMethod.Sleep(500);
+
+                List<double> zcdysTemp = new List<double>() { a_b1.Value.Item1, a_b2.Value.Item1, a_b3.Value.Item1, a_b4.Value.Item1, };
+                List<double> zcdysTemp1 = new List<double>() { a_b1.Value.Item2, a_b2.Value.Item2, a_b3.Value.Item2, a_b4.Value.Item2, };
+
+                if (!NewCanHelper.WakeOrSleep(false))
+                {
+                    LogHelper.ShowMsg("唤醒失败");
+                    throw new Exception("唤醒失败");
+                }
+                CommonMethod.StopSendAwaken();
+                CommonMethod.Unlock();
+                PlayUDSHelper.UdsSleep(1);
+                CommonMethod.Sleep(1000);
+                NewCanHelper.WakeOrSleep(true);
+                CommonMethod.StartSendAwaken();
+                var span1 = (DateTime.Now - start1).TotalSeconds / 4;
+
+                TestResult model = new TestResult();
+
+
+                for (int i = 0; i < 4; i++)
+                {
+                    model = new TestResult();
+                    model.StartTime = start1.AddSeconds(span1 * i); ;
+                    model.EndTime = start1.AddSeconds(span1 * (i + 1));
+                    model.ChildrenItem = $"电芯{i + 1}标定K值";
+                    model.MeasureVal = zcdysTemp[i].ToString("0.000");
+
+                    model.Result = true;
+                    result1.Add(model);
+
+                    model = new TestResult();
+                    model.StartTime = start1.AddSeconds(span1 * i); ;
+                    model.EndTime = start1.AddSeconds(span1 * (i + 1));
+                    model.ChildrenItem = $"电芯{i + 1}标定B值";
+                    model.MeasureVal = zcdysTemp1[i].ToString("0.000");
+
+                    model.Result = true;
+                    result1.Add(model);
+                }
+
+                //  GetKBVolt();
+            }
+
+
 
             foreach (var par in pars)
             {

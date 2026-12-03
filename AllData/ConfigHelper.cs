@@ -663,6 +663,34 @@ namespace AllData
             public static string ClearAH_SID;
             [UdsParameter("ClearAH_DID")]
             public static string ClearAH_DID;
+
+
+
+            [UdsParameter("AHC_ID")]
+            public static string AHC_ID;
+            [UdsParameter("AHC_Startbit")]
+            public static string AHC_Startbit;
+            [UdsParameter("AHC_Len")]
+            public static string AHC_Len;
+            [UdsParameter("AHC_Factor")]
+            public static string AHC_Factor;
+            [UdsParameter("AHC_Offset")]
+            public static string AHC_Offset;
+
+
+            [UdsParameter("AHF_ID")]
+            public static string AHF_ID;
+            [UdsParameter("AHF_Startbit")]
+            public static string AHF_Startbit;
+            [UdsParameter("AHF_Len")]
+            public static string AHF_Len;
+            [UdsParameter("AHF_Factor")]
+            public static string AHF_Factor;
+            [UdsParameter("AHF_Offset")]
+            public static string AHF_Offset;
+
+
+
             #endregion
             #region 限流模块
             [UdsParameter("XLOpen_SID")]

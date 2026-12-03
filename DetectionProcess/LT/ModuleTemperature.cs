@@ -78,7 +78,7 @@ namespace DetectionProcess.LT
                 model.Result = Math.Abs((ts1.Item2 - pcb)) <= num && ts1.Item2 >= MINT && ts1.Item2 <= MAXT;
                 AddModelAction(model);
 
-                if (ConfigHelper.UdsParameters.jiesuo != "QR_C1068" )
+                if (ConfigHelper.UdsParameters.jiesuo != "QR_C1068")
                 {
                     model = new TestResult();
                     model.MeasurementStandard = "≤±2℃";
@@ -120,7 +120,13 @@ namespace DetectionProcess.LT
                     //var t1 = ZCData.DTemperature1;
                     //var t2 = ZCData.DTemperature2;
                     //var t3 = ZCData.DTemperature3;
-
+                    if (ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390")
+                    {
+                        if (item.QualifiedValue.Value == -40 || item.QualifiedValue.Value == 25)
+                        {
+                            continue;
+                        }
+                    }
                     NewCanHelper.SetCellTemperature(item.QualifiedValue.Value);
 
                   
@@ -204,7 +210,7 @@ namespace DetectionProcess.LT
                     model.Result = Math.Abs((ts.Item2 - item.QualifiedValue.Value)) <= num;
                     AddModelAction(model);
 
-                    if (ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E15")
+                    if (ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" && ConfigHelper.UdsParameters.jiesuo != "RC_PK1B" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E15")
                     {
                         model = new TestResult();
                         model.MeasurementStandard = item.MeasurementStandard;

@@ -281,17 +281,19 @@ namespace FCT.Dialog
             else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
             {
 
-                detect = "CanTRTest," +
+                detect = 
                     "ProduceRead," +
                "PCBTemperature," +
                "MOSControl," +
                "ModuleTemperature," +
                "VoltageTest," +
                "BalancedTest," +
-                "CurrentLimiting," +
+          
                "CurrentCalibration," +
                "CurrentCollection," +
+
                "WorkingCurrent," +
+                "WakeCalibration," +
                "WakeSourceTest," +
                "SleepingCurrent," +
                "ClearAH," +
@@ -1056,6 +1058,35 @@ namespace FCT.Dialog
 
                 });
 
+                testItem.Add(new UdsTestItem
+                {
+                    TestName = "AHC读取",
+                    Parameters = new List<UdsParameter>
+                    {
+                        new UdsParameter { Name = "帧ID", Description = "0x", TextBoxName = "AHC_ID", DefaultValue = "346" },
+                        new UdsParameter { Name = "起始位", Description = "", TextBoxName = "AHC_Startbit", DefaultValue = "161" },
+                        new UdsParameter { Name = "长度", Description = "", TextBoxName = "AHC_Len", DefaultValue = "8" },
+                        new UdsParameter { Name = "精度", Description = "", TextBoxName = "AHC_Factor", DefaultValue = "1" },
+                        new UdsParameter { Name = "偏移量", Description = "", TextBoxName = "AHC_Offset", DefaultValue = "0" }
+
+                    }
+
+                });
+                testItem.Add(new UdsTestItem
+                {
+                    TestName = "AHF读取",
+                    Parameters = new List<UdsParameter>
+                    {
+                        new UdsParameter { Name = "帧ID", Description = "0x", TextBoxName = "AHF_ID", DefaultValue = "346" },
+                        new UdsParameter { Name = "起始位", Description = "", TextBoxName = "AHF_Startbit", DefaultValue = "161" },
+                        new UdsParameter { Name = "长度", Description = "", TextBoxName = "AHF_Len", DefaultValue = "8" },
+                        new UdsParameter { Name = "精度", Description = "", TextBoxName = "AHF_Factor", DefaultValue = "1" },
+                        new UdsParameter { Name = "偏移量", Description = "", TextBoxName = "AHF_Offset", DefaultValue = "0" }
+
+                    }
+
+                });
+
             }
                 
             testItem.Add(new UdsTestItem
@@ -1793,6 +1824,30 @@ namespace FCT.Dialog
             public string ClearAH_SID { get; set; }
             [UdsParameter("ClearAH_DID")]
             public string ClearAH_DID { get; set; }
+
+
+            [UdsParameter("AHC_ID")]
+            public string AHC_ID { get; set; }
+            [UdsParameter("AHC_Startbit")]
+            public string AHC_Startbit { get; set; }
+            [UdsParameter("AHC_Len")]
+            public string AHC_Len { get; set; }
+            [UdsParameter("AHC_Factor")]
+            public string AHC_Factor { get; set; }
+            [UdsParameter("AHC_Offset")]
+            public string AHC_Offset { get; set; }
+
+
+            [UdsParameter("AHF_ID")]
+            public string AHF_ID { get; set; }
+            [UdsParameter("AHF_Startbit")]
+            public string AHF_Startbit { get; set; }
+            [UdsParameter("AHF_Len")]
+            public string AHF_Len { get; set; }
+            [UdsParameter("AHF_Factor")]
+            public string AHF_Factor { get; set; }
+            [UdsParameter("AHF_Offset")]
+            public string AHF_Offset { get; set; }
             #endregion
             #region 限流模块
             [UdsParameter("XLOpen_SID")]

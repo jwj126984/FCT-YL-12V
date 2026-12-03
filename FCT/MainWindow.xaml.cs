@@ -1691,7 +1691,7 @@ namespace FCT
                 }
                 else if (jiesuo == "RC_PK1B")
                 {
-                    detectItems = "CanTRTest,ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,CurrentLimiting,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeSourceTest,SleepingCurrent,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
+                    detectItems = "ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeCalibration,WakeSourceTest,SleepingCurrent,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
                 }
                 else if ( jiesuo == "VOYAH_H97" || jiesuo == "VOYAH_H47A")
                 {
