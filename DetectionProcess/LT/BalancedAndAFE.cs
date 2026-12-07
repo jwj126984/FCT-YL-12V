@@ -181,15 +181,16 @@ namespace DetectionProcess.LT
             CommonData.TestCount++;
 
 
-            if (ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A"  ||  ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+            if (ConfigHelper.UdsParameters.jiesuo != "VOYAH_H47A" && ConfigHelper.UdsParameters.jiesuo != "VOYAH_H97")
             {
                 try
                 {
+                    CommonMethod.Sleep(2000);
                     CommonMethod.StopSendAwaken();
                     CommonMethod.StopSendUnlock();
 
                     CommonMethod.Unlock();
-                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C")
+                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
                     {
                         var temp = PlayUDSHelper.UdsSleep(1);
                         if (temp == null)

@@ -866,6 +866,8 @@ namespace FCT
                                     LogHelper.Debug($"设置模拟电芯N8331单体电压为{12.8 / 4}V");
                                     CommonData.N8331.SetVol4(12.8 / 4);
                                     CommonData.N8331.SetOutPut4(true);
+
+                                    CommonData.IT6322.SetOutput(false);
                                 });
                                 var task2 = Task.Run(() =>
                                 {
@@ -934,9 +936,13 @@ namespace FCT
                                     CommonMethod.Sleep(8000);
                                 }
 
-                                if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+                                if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046" )
                                 {
                                     CommonMethod.Sleep(8000);
+                                }
+                                if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+                                {
+                                    CommonMethod.Sleep(10000);
                                 }
                                 CommonMethod.StartSendAwaken();
                                 if (CommonMethod.Unlock() == false)
@@ -1690,6 +1696,10 @@ namespace FCT
                     detectItems = "ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeSourceTest,SleepingCurrent,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
                 }
                 else if (jiesuo == "RC_PK1B")
+                {
+                    detectItems = "ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeCalibration,WakeSourceTest,SleepingCurrent,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
+                }
+                else if (jiesuo == "LINKTOUR_LL01")
                 {
                     detectItems = "ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeCalibration,WakeSourceTest,SleepingCurrent,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
                 }

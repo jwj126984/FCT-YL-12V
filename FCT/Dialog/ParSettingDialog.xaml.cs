@@ -302,6 +302,30 @@ namespace FCT.Dialog
                "ClearDTC," +
                "BalancedAndAFE";
             }
+            else if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+            {
+
+                detect =
+                    "ProduceRead," +
+               "PCBTemperature," +
+               "MOSControl," +
+               "ModuleTemperature," +
+               "VoltageTest," +
+               "BalancedTest," +
+
+               "CurrentCalibration," +
+               "CurrentCollection," +
+
+               "WorkingCurrent," +
+                "WakeCalibration," +
+               "WakeSourceTest," +
+               "SleepingCurrent," +
+               "ClearAH," +
+               "SOCAndSOH," +
+               "LBMSWrite," +
+               "ClearDTC," +
+               "BalancedAndAFE";
+            }
             else if (ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A")
             {
                 detect = "CanTRTest," +

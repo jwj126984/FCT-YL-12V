@@ -285,7 +285,7 @@ namespace DetectionProcess.LT
                     }
                 }
                 
-                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C")
+                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
                 {
                     barCode = CommonData.CurrentBarCode.Substring(11);
                     PlayUDSHelper.GOTOGCPK();
@@ -306,17 +306,18 @@ namespace DetectionProcess.LT
 
 
                 }
-                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                else if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
                 {
                     barCode = CommonData.CurrentBarCode.Substring(11);
-                    barCode = barCode.Substring(8,6) + barCode.Substring(16,4);
+                    barCode = barCode.Substring(8, 6) + barCode.Substring(16, 4);
+                    PlayUDSHelper.GOTOGCPK();
                     Thread.Sleep(500);
-                    if (PlayUDSHelper.BarCodeCalibrateRC1B(barCode) == false)
+                    if (PlayUDSHelper.BarCodeCalibrateLINK(barCode) == false)
 
                         Thread.Sleep(500);
-                   
+       
                     Thread.Sleep(500);
-                    if (PlayUDSHelper.VersionCalibateRC(par.MeasurementStandard) == false)
+                    if (PlayUDSHelper.VersionCalibateLINK(par.MeasurementStandard) == false)
 
                     {
 
@@ -482,7 +483,10 @@ namespace DetectionProcess.LT
 
 
 
-                if ( ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "XP_12V" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR")
+                if ( ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || 
+                    ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" ||
+                    ConfigHelper.UdsParameters.jiesuo == "XP_12V" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || 
+                    ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR")
                 {
                     par = pars.FirstOrDefault(m => m.ChildrenItem.Contains("批次号"));
                     if (par != null)

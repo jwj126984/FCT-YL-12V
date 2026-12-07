@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AllData;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -97,7 +98,18 @@ namespace Common.FCT_GenerateKey
             {
                 return ResultType.INVALID_DLL;
             }
-            GenerateKey.GenerateKeyPara generatePara = new GenerateKey.GenerateKeyPara(seeds.ToArray(), (uint)seeds.Count, level, (uint)seeds.Count);
+
+            GenerateKey.GenerateKeyPara generatePara;
+            if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+            {
+
+               generatePara = new GenerateKey.GenerateKeyPara(seeds.ToArray(), (uint)seeds.Count, level, 32);
+            }
+            else
+            {
+
+               generatePara = new GenerateKey.GenerateKeyPara(seeds.ToArray(), (uint)seeds.Count, level, (uint)seeds.Count);
+            }
             int res = ProjectGenerateKey.Invoke(generatePara);
             if (res != 0)
             {

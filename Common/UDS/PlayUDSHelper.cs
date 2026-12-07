@@ -355,7 +355,8 @@ namespace Common.UDS
 
             if (ConfigHelper.SelectType != "seres" && ConfigHelper.UdsParameters.jiesuo != "JAC_X6" && ConfigHelper.UdsParameters.jiesuo != "DF_XY-A" &&
                 ConfigHelper.UdsParameters.jiesuo != "DF_DH1" && ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390" && ConfigHelper.UdsParameters.jiesuo != "HQ_E702" && ConfigHelper.UdsParameters.jiesuo != "HQ_C1079" &&
-                ConfigHelper.UdsParameters.jiesuo != "ChangAn_B216" && ConfigHelper.UdsParameters.jiesuo != "QR_C1068" && ConfigHelper.UdsParameters.jiesuo != "WL_F710S" && ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" && ConfigHelper.UdsParameters.jiesuo != "RC_PK1B")
+                ConfigHelper.UdsParameters.jiesuo != "ChangAn_B216" && ConfigHelper.UdsParameters.jiesuo != "QR_C1068" && ConfigHelper.UdsParameters.jiesuo != "WL_F710S" && 
+                ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" && ConfigHelper.UdsParameters.jiesuo != "RC_PK1B" && ConfigHelper.UdsParameters.jiesuo != "LINKTOUR_LL01")
 
             {
                 return new List<byte>() { temp.Item2[1], temp.Item2[2], temp.Item2[3], temp.Item2[4], };
@@ -609,6 +610,47 @@ namespace Common.UDS
         public static bool Biaodinwl((double, double) a_b)
         {
             string data = $"10 17 2E 30 26 {((ushort)(a_b.Item1 * 1000)).ConvertToFormattedHex(2)} {((uint)(a_b.Item2 * 1000) >> 8).ToString("X2")}";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+            _data = null;
+            CommonMethod.Sleep(20);
+            data = $"21 {(((uint)(a_b.Item2 * 1000)) & 0xff).ToString("X2")} 03 E8 00 00 03 E8";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+            //  CommonMethod.Sleep(20);
+            data = $"22 00 00 03 E8 00 00 03";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+
+            data = $"23 E8 00 00 00 00 00 00";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+            //   _data = null;
+            DateTime now = DateTime.Now;
+            while (true)
+            {
+                if (_data != null)
+                {
+                    //  LogHelper.ShowMsg($"{_data[1]}");
+                    if (_data[1] == 0x6E)
+                    {
+                        return true;
+                    }
+
+                }
+
+                if ((DateTime.Now - now).TotalMilliseconds > CommonData.AwaitTime * 1000)
+                {
+                    LogHelper.ShowMsg("解锁失败");
+                    return false;
+
+                }
+            }
+        }
+
+        public static bool Biaodincan((double, double) a_b,string str)
+        {
+            string data = $"10 17 2E {str} {((ushort)(a_b.Item1 * 1000)).ConvertToFormattedHex(2)} {((uint)(a_b.Item2 * 1000) >> 8).ToString("X2")}";
             LogHelper.Debug($"key{data}");
             _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
             _data = null;
@@ -1207,7 +1249,46 @@ namespace Common.UDS
             }
         }
 
+        public static bool BiaodinchuCAN(string str)
+        {
+            string data = $"10 17 2E {str} 03 E8 00";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+            _data = null;
+            CommonMethod.Sleep(20);
+            data = $"21 00 03 E8 00 00 03 E8";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+            //  CommonMethod.Sleep(20);
+            data = $"22 00 00 03 E8 00 00 03";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
 
+            data = $"23 E8 00 00 00 00 00 00";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+            //   _data = null;
+            DateTime now = DateTime.Now;
+            while (true)
+            {
+                if (_data != null)
+                {
+                    //  LogHelper.ShowMsg($"{_data[1]}");
+                    if (_data[1] == 0x6E)
+                    {
+                        return true;
+                    }
+
+                }
+
+                if ((DateTime.Now - now).TotalMilliseconds > CommonData.AwaitTime * 1000)
+                {
+                    LogHelper.ShowMsg("解锁失败");
+                    return false;
+
+                }
+            }
+        }
         public static bool BiaodinRC((double, double) a_b)
         {
             string data = $"10 17 2E 13 00 {((ushort)(a_b.Item1 * 1000)).ConvertToFormattedHex(2)} {((uint)(a_b.Item2 * 1000) >> 8).ToString("X2")}";
@@ -1358,7 +1439,7 @@ namespace Common.UDS
                 len = 0x40;
             }
 
-            if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+            if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
             {
                 len = 0x30;
             }
@@ -1381,6 +1462,55 @@ namespace Common.UDS
                 _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
                 //  CommonMethod.Sleep(20);
                 data = $"22 {((byte)bytes[11]).ToString("X2")} {((byte)bytes[12]).ToString("X2")} {((byte)bytes[13]).ToString("X2")} {((byte)bytes[14]).ToString("X2")} {((byte)bytes[15]).ToString("X2")} 00 00";
+                LogHelper.Debug($"key{data}");
+                _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+                //   _data = null;
+                DateTime now = DateTime.Now;
+
+                while (true)
+                {
+                    if (_data != null)
+                    {
+                        //  LogHelper.ShowMsg($"{_data[1]}");
+                        if (_data[1] == 0x67)
+                        {
+                            return true;
+                        }
+
+                    }
+
+                    if ((DateTime.Now - now).TotalMilliseconds > CommonData.AwaitTime * 1000)
+                    {
+                        LogHelper.ShowMsg("解锁失败");
+                        return false;
+
+                    }
+                }
+
+
+
+            }
+            else if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+            {
+
+                string data = $"10 22 27 02 {((byte)bytes[0]).ToString("X2")} {((byte)bytes[1]).ToString("X2")} {((byte)bytes[2]).ToString("X2")} {((byte)bytes[3]).ToString("X2")}";
+                LogHelper.Debug($"key{data}");
+                _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+                _data = null;
+                CommonMethod.Sleep(20);
+                data = $"21 {((byte)bytes[4]).ToString("X2")} {((byte)bytes[5]).ToString("X2")} {((byte)bytes[6]).ToString("X2")} {((byte)bytes[7]).ToString("X2")} {((byte)bytes[8]).ToString("X2")} {((byte)bytes[9]).ToString("X2")} {((byte)bytes[10]).ToString("X2")}";
+                LogHelper.Debug($"key{data}");
+                _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+                //  CommonMethod.Sleep(20);
+                data = $"22 {((byte)bytes[11]).ToString("X2")} {((byte)bytes[12]).ToString("X2")} {((byte)bytes[13]).ToString("X2")} {((byte)bytes[14]).ToString("X2")} {((byte)bytes[15]).ToString("X2")} {((byte)bytes[16]).ToString("X2")} {((byte)bytes[17]).ToString("X2")}";
+                LogHelper.Debug($"key{data}");
+                _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+
+                data = $"23 {((byte)bytes[18]).ToString("X2")} {((byte)bytes[19]).ToString("X2")} {((byte)bytes[20]).ToString("X2")} {((byte)bytes[21]).ToString("X2")} {((byte)bytes[22]).ToString("X2")} {((byte)bytes[23]).ToString("X2")} {((byte)bytes[24]).ToString("X2")}";
+                LogHelper.Debug($"key{data}");
+                _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+
+                data = $"24 {((byte)bytes[25]).ToString("X2")} {((byte)bytes[26]).ToString("X2")} {((byte)bytes[27]).ToString("X2")} {((byte)bytes[28]).ToString("X2")} {((byte)bytes[29]).ToString("X2")} {((byte)bytes[30]).ToString("X2")} {((byte)bytes[31]).ToString("X2")}";
                 LogHelper.Debug($"key{data}");
                 _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
                 //   _data = null;
@@ -2404,7 +2534,7 @@ namespace Common.UDS
         {
 
             if (ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR" ||
-                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" ||
+                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" ||
                 ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
 
             {
@@ -2445,6 +2575,26 @@ namespace Common.UDS
                 {
                     bytes1 = HexChange("FD 11");
                 }
+
+                var temp = Send(bytes1.ToArray(), 0x22);
+                if (temp != null)
+                {
+                    return temp.Item2;
+                }
+
+                return null;
+            }
+
+        }
+
+        public static List<byte> GetcurCACAN(String str)
+        {
+            {
+                LogHelper.Debug("唤醒电流阈值");
+                List<byte> bytes1 = new List<byte> { };
+              
+                bytes1 = HexChange(str);
+                
 
                 var temp = Send(bytes1.ToArray(), 0x22);
                 if (temp != null)
@@ -2515,6 +2665,35 @@ namespace Common.UDS
                 data = $"05 2E FD 12 {(cur[2]).ToString("X2")} {(cur[3]).ToString("X2")} AA AA";
             }
 
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+
+            DateTime now = DateTime.Now;
+            _data = null;
+            while (true)
+            {
+                if (_data != null && _data.Length > 3)
+                {
+                    if (_data[1] == 0x6E)
+                    {
+                        return true;
+                    }
+                }
+
+                if ((DateTime.Now - now).TotalMilliseconds > CommonData.AwaitTime * 1000)
+                {
+                    return false;
+                }
+            }
+        }
+
+        public static bool CurrCalibrateCAN(List<byte> cur,string str)
+        {
+
+            LogHelper.Debug("电流阈值标定");
+            string data = "";
+         
+            data = $"05 2E {str} {(cur[2]).ToString("X2")} {(cur[3]).ToString("X2")} AA AA";
+            
             _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
 
             DateTime now = DateTime.Now;
@@ -2707,7 +2886,7 @@ namespace Common.UDS
         {
 
             if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR" ||
-                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "T09_M")
+                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "T09_M")
 
             {
                 return ZCData.DischargeMOSVolt;
@@ -2863,29 +3042,101 @@ namespace Common.UDS
 
         }
 
-        public static bool BarCodeCalibrateRC1B(string vision)
+      
+
+        public static bool VersionCalibateLINK(string vision)
         {
             LogHelper.Debug("硬件版本标定");
             List<byte> bytes = new List<byte>();
+          
+            for (int i = 0; i < 9; i++)
+            {
+                if (i < vision.Length)
+                {
+                    bytes.Add(((byte)vision[i]));
+                }
+                else
+                {
+                    bytes.Add(0x20);
+                }
+            }
+            string data = $"10 0C 2E 27 83 {bytes[0].ToString("X2")} {bytes[1].ToString("X2")} {bytes[2].ToString("X2")}";
+            LogHelper.ShowMsg($"{data}");
+            //_uds.Send(0x74E, data, true, true, 8);
+            var temp = SendUDS(data);
+            CommonMethod.Sleep(20);
+            if (temp != null && temp[0] == 0x30)
+            {
+                data = $"21 {bytes[3].ToString("X2")} {bytes[4].ToString("X2")} {bytes[5].ToString("X2")} {bytes[6].ToString("X2")} {bytes[7].ToString("X2")} {bytes[8].ToString("X2")} 20";
+                LogHelper.ShowMsg($"{data}");
+                _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 8, true);
+            
+                DateTime now = DateTime.Now;
+             
+                while (true)
+                {
+                    if (_data != null && _data.Length > 3)
+                    {
+                        if (_data[1] == 0x6E)
+                        {
+                            return true;
+                        }
+                    }
+
+                    if ((DateTime.Now - now).TotalMilliseconds > 5 * 1000)
+                    {
+                        return false;
+                    }
+                    Thread.Sleep(100);
+                }
+            }
+            return false;
+        }
 
 
 
+        public static bool BarCodeCalibrateLINK(string vision)
+        {
+            LogHelper.Debug("硬件版本标定");
+            List<byte> bytes = new List<byte>();
             bytes.Add(0x00);
             bytes.Add(0x00);
             bytes.Add(0x00);
             bytes.Add(Convert.ToByte(vision.Substring(6, 2)));
             bytes.Add(Convert.ToByte(vision.Substring(8, 2)));
-            string data = ConfigHelper.UdsParameters.PCH_Date + " 13" + " 1C" + " " + vision.Substring(0, 2) + " " + vision.Substring(2, 2) + " " + vision.Substring(4, 2);
-            foreach (var item in bytes)
+            string data = "10 0B 2E" + " 27" + " 81" + " " + vision.Substring(0, 2) + " " + vision.Substring(2, 2)+" " + vision.Substring(4, 2);
+            //_uds.Send(0x74E, data, true, true, 8);
+            var temp = SendUDS(data);
+            CommonMethod.Sleep(20);
+            if (temp != null && temp[0] == 0x30)
             {
-                data += " " + item.ToString("X2");
-            }
-            _data = null;
-            LogHelper.ShowMsg($"{data}");
-            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 16, true);
-            LogHelper.ShowMsg($"{_uds}");
-            return true;
+                data = "21";
 
+                foreach (var item in bytes)
+                {
+                    data += " " + item.ToString("X2");
+                }
+
+                temp = SendUDS(data);
+                DateTime now = DateTime.Now;
+                while (true)
+                {
+                    if (_data != null && _data.Length > 3)
+                    {
+                        if (_data[1] == 0x6E )
+                        {
+                            return true;
+                        }
+                    }
+
+                    if ((DateTime.Now - now).TotalMilliseconds > 5 * 1000)
+                    {
+                        return false;
+                    }
+                    Thread.Sleep(100);
+                }
+            }
+            return false;
         }
 
         public static bool VersionCalibateJH(string vision)
@@ -5211,6 +5462,218 @@ namespace Common.UDS
 
         }
 
+
+        public static string GetVersionLINK(int level)
+        {
+            LogHelper.Debug("获取版本");
+
+            List<byte> bytes1 = new List<byte> { };
+
+        
+            switch (level)
+            {
+                case 0:
+                    bytes1.Add(0xF1);
+                    bytes1.Add(0x95);
+                    break;
+                case 1:
+                    bytes1.Add(0xF1);
+                    bytes1.Add(0x91);
+                    break;
+                case 2:
+                    bytes1.Add(0xF1);
+                    bytes1.Add(0x83);
+                    break;
+                case 3:
+                    bytes1.Add(0x27);
+                    bytes1.Add(0x82);
+                    break;
+                case 4:
+                    bytes1.Add(0x27);
+                    bytes1.Add(0x81);
+                    break;
+                case 5:
+                    bytes1.Add(0x27);
+                    bytes1.Add(0x83);
+                    break;
+
+
+            }
+
+
+            var temp = Send(bytes1.ToArray(), 0x22);
+            string version = "";
+
+            var lists = new List<byte>();
+
+            if (level == 0)
+            {
+                for (int i = 3; i < 6; i++)
+                {
+                    version += (char)temp.Item2[i];
+
+                }
+
+                var respensons = SendUDS2("30 00 00 00 00 00 00 00");
+
+                foreach (var respenson in respensons)
+                {
+
+                    if (respenson[0] == 0x21)
+                    {
+                        for (int i = 1; i < 6; i++)
+                        {
+                            version += (char)respenson[i];
+                        }
+
+                    }
+        
+                }
+            }
+
+            if (level == 1)
+            {
+                for (int i = 3; i < 6; i++)
+                {
+                    version += (char)temp.Item2[i];
+
+                }
+
+                var respensons = SendUDS2("30 00 00 00 00 00 00 00");
+
+                foreach (var respenson in respensons)
+                {
+
+                    if (respenson[0] == 0x21)
+                    {
+                        for (int i = 1; i < 6; i++)
+                        {
+                            version += (char)respenson[i];
+                        }
+
+                    }
+
+
+
+                }
+            }
+
+            if (level == 2)
+            {
+                for (int i = 3; i < 6; i++)
+                {
+                    version += (char)temp.Item2[i];
+
+                }
+
+                var respensons = SendUDS2("30 00 00 00 00 00 00 00");
+
+                foreach (var respenson in respensons)
+                {
+
+                    if (respenson[0] == 0x21)
+                    {
+                        for (int i = 1; i < 5; i++)
+                        {
+                            version += respenson[i].ToString("X2");
+                        }
+                        for (int i = 5; i < 8; i++)
+                        {
+                            version += (char)respenson[i];
+                        }
+
+                    }
+                  
+
+
+
+                }
+
+            }
+            if (level == 3)
+            {
+                for (int i = 3; i < 6; i++)
+                {
+                    version += (char)temp.Item2[i];
+
+                }
+
+                var respensons = SendUDS2("30 00 00 00 00 00 00 00");
+
+                foreach (var respenson in respensons)
+                {
+
+                    if (respenson[0] == 0x21)
+                    {
+                        for (int i = 1; i < 7; i++)
+                        {
+                            version += (char)respenson[i];
+                        }
+
+                    }
+
+
+
+                }
+            }
+            if (level == 4)
+            {
+                for (int i = 3; i < 6; i++)
+                {
+                    version += temp.Item2[i].ToString("X2");
+
+                }
+
+                var respensons = SendUDS2("30 00 00 00 00 00 00 00");
+
+                foreach (var respenson in respensons)
+                {
+
+                    if (respenson[0] == 0x21)
+                    {
+                        for (int i = 4; i < 6; i++)
+                        {
+                            version += respenson[i].ToString("D2");
+                        }
+
+                    }
+
+
+
+                }
+            }
+            if (level == 5)
+            {
+                for (int i = 3; i < 6; i++)
+                {
+                    version += (char)temp.Item2[i];
+
+                }
+
+                var respensons = SendUDS2("30 00 00 00 00 00 00 00");
+
+                foreach (var respenson in respensons)
+                {
+
+                    if (respenson[0] == 0x21)
+                    {
+                        for (int i = 1; i < 7; i++)
+                        {
+                            version += (char)respenson[i];
+                        }
+
+                    }
+
+
+
+                }
+            }
+
+            return version;
+
+
+        }
+
         public static string GetVersionPK(int level)
         {
             LogHelper.Debug("获取版本");
@@ -5224,8 +5687,8 @@ namespace Common.UDS
             }
             else if (level == 4)
             {
-                bytes1.Add(0x13);
-                bytes1.Add(0x1C);
+                bytes1.Add(0xF1);
+                bytes1.Add(0x8C);
             }
             else
             {

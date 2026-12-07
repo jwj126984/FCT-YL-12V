@@ -326,7 +326,7 @@ namespace DetectionProcess.LT
                     }
                     s3 = PlayUDSHelper.GetYJRJ(3);
                 }
-                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C")
+                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
                 {
                     barCode = CommonData.CurrentBarCode.Substring(11);
                     s1 = PlayUDSHelper.GetVersionPK(3).Trim();
@@ -335,13 +335,13 @@ namespace DetectionProcess.LT
 
 
                 }
-                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                else if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
                 {
                     barCode = CommonData.CurrentBarCode.Substring(11);
                     barCode = barCode.Substring(8, 6) + barCode.Substring(16, 4);
-                    s1 = PlayUDSHelper.GetVersionPK(3).Trim();
+                    s1 = PlayUDSHelper.GetVersionLINK(5).Trim();
 
-                    s3 = PlayUDSHelper.GetVersionPK(4).Trim();
+                    s3 = PlayUDSHelper.GetVersionLINK(4).Trim();
 
 
                 }

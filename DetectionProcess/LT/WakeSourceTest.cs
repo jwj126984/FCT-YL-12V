@@ -1398,7 +1398,7 @@ namespace DetectionProcess.LT
                 CommonData.TestCount++;
                 return isSuccess;
             }
-            else if(ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+            else if(ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" )
             {
 
                 //判断是否存在休眠电流 流程
@@ -1668,6 +1668,315 @@ namespace DetectionProcess.LT
                 CommonMethod.StartSendAwaken();
 
                 GetWakeSource(model, 2);
+                if (NewCanHelper.WakeOrSleep(true) == false)
+                {
+                    LogHelper.MessageBoxShow("工装唤醒失败");
+                }
+                CommonMethod.Unlock();
+                CommonMethod.StartSendUnlock();
+                //读取唤醒源
+
+
+                model.EndTime = DateTime.Now;
+                if (model.Result == true)
+                {
+                    model.DifferenceVal = "0.000";
+                }
+                else if (model.Result == false)
+                {
+                    model.DifferenceVal = "1.000";
+                }
+                AddModelAction?.Invoke(model);
+
+                CommonMethod.Unlock();
+                PlayUDSHelper.MOSControl(MOSEnum.断开);//MOS断开
+
+
+
+
+                //CommonData.IT6122B.SetVoltageAndStable(currentVot);
+                CommonMethod.SetN8331(12.8);
+                PlayUDSHelper.SetSOC(80);
+
+                foreach (var item in sleepCurrResult.OrderByDescending(m => m.ChildrenItem))
+                {
+                    AddModelAction(item);
+                }
+                NewCanHelper.MOSControlVoltageEnable(true, false);
+                CommonData.TestCount++;
+                return isSuccess;
+            }
+            else if ( ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+            {
+
+                //判断是否存在休眠电流 流程
+                var tempPar = CommonData.CurrentUserDetects.Select(m => m.Item1).FirstOrDefault(m => m == "SleepingCurrent");
+                isTestSleepCurr = !string.IsNullOrEmpty(tempPar);
+
+                NewCanHelper.MOSControlVoltageEnable(true, false, false, gd: false);
+
+                LogHelper.Debug("------唤醒源测试------");
+                par = pars.FirstOrDefault();
+                if (par == null)
+                {
+                    //LogHelper.MessageBoxShow("未配置唤醒源参数");
+                    AddModelAction(new TestResult() { ChildrenItem = "唤醒源测试" });
+                    throw new Exception($"未配置唤醒源参数");
+                }
+                currentVot = double.Parse(CommonData.N8331.GetVol4().Sum().ToString("0.0"));
+
+                CommonMethod.SetN8331(12);
+
+
+
+
+                bool isSuccess = true;
+                bool b1 = true;
+                TestResult model;
+
+
+
+
+
+
+
+
+
+
+                model = new TestResult();
+                model.StartTime = DateTime.Now;
+                model.ChildrenItem = "Can唤醒";
+                model.QualifiedValue = ConfigHelper.UdsParameters.GetHX_CAN;
+                model.MeasurementStandard = ConfigHelper.UdsParameters.GetHX_CAN;
+                b1 = CanHX();
+                if (b1 == false)
+                {
+                    isSuccess = false;
+                    model.Result = false;
+                }
+                else
+                {
+                    model.Result = true;
+                }
+                CommonMethod.Sleep(10000);
+                CommonMethod.StartSendAwaken();
+                
+                if (ConfigHelper.UdsParameters.jiesuo != "WL_F710S")
+                {
+                    CommonMethod.Sleep(200);
+                    GetWakeSource(model, 5);
+                }
+                //读取唤醒源
+
+                if (NewCanHelper.WakeOrSleep(true) == false)
+                {
+                    LogHelper.ShowMsg("工装唤醒失败");
+                }
+
+                CommonMethod.Unlock();
+                CommonMethod.StartSendUnlock();
+
+
+
+
+                if (b1 == false)
+                {
+                    isSuccess = false;
+                    //model.Result = false;
+                }
+                else
+                {
+                    //model.Result = true;
+                }
+                model.EndTime = DateTime.Now;
+                if (model.Result == true)
+                {
+                    model.DifferenceVal = "0.000";
+                }
+                else if (model.Result == false)
+                {
+                    model.DifferenceVal = "1.000";
+                }
+                AddModelAction?.Invoke(model);
+
+                model = new TestResult();
+                model.StartTime = DateTime.Now;
+                model.ChildrenItem = "电流唤醒";
+                model.QualifiedValue = ConfigHelper.UdsParameters.GetHX_DL;
+                model.MeasurementStandard = ConfigHelper.UdsParameters.GetHX_DL;
+                b1 = DianLiu();
+                if (b1 == false)
+                {
+                    isSuccess = false;
+                    model.Result = false;
+                }
+                else
+                {
+                    model.Result = true;
+                }
+                CommonMethod.Sleep(10000);
+                CommonMethod.StartSendAwaken();
+
+                if (ConfigHelper.UdsParameters.jiesuo != "WL_F710S")
+                {
+                    GetWakeSource(model, 4);
+
+                }
+                if (NewCanHelper.WakeOrSleep(true) == false)
+                {
+                    LogHelper.MessageBoxShow("工装唤醒失败");
+                }
+
+                CommonMethod.Unlock();
+                CommonMethod.StartSendUnlock();
+                //读取唤醒源
+
+                model.EndTime = DateTime.Now;
+                if (model.Result == true)
+                {
+                    model.DifferenceVal = "0.000";
+                }
+                else if (model.Result == false)
+                {
+                    model.DifferenceVal = "1.000";
+                }
+                AddModelAction?.Invoke(model);
+
+
+
+                model = new TestResult();
+                model.StartTime = DateTime.Now;
+                model.ChildrenItem = "硬件唤醒一级休眠";
+                model.QualifiedValue = ConfigHelper.UdsParameters.GetHX_YJ;
+                model.MeasurementStandard = ConfigHelper.UdsParameters.GetHX_YJ;
+                b1 = YingJian(1);
+                if (b1 == false)
+                {
+                    isSuccess = false;
+                    //model.Result = false;
+                }
+                else
+                {
+                    //model.Result = true;
+                }
+                CommonMethod.Sleep(10000);
+                if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S")
+                {
+                    NewCanHelper.WakeOrSleep(false);
+                    GetWakeSource(model, 3);
+                    CommonMethod.StartSendAwaken();
+                }
+                else
+                {
+                    CommonMethod.StartSendAwaken();
+
+
+                    GetWakeSource(model, 3);
+                }
+
+
+
+                if (NewCanHelper.WakeOrSleep(true) == false)
+                {
+                    LogHelper.MessageBoxShow("工装唤醒失败");
+                }
+                CommonMethod.Unlock();
+                CommonMethod.StartSendUnlock();
+                //读取唤醒源
+
+                CommonMethod.StartSendAwaken();
+
+                model.EndTime = DateTime.Now;
+                if (model.Result == true)
+                {
+                    model.DifferenceVal = "0.000";
+                }
+                else if (model.Result == false)
+                {
+                    model.DifferenceVal = "1.000";
+                }
+                AddModelAction?.Invoke(model);
+
+
+
+                model = new TestResult();
+                model.StartTime = DateTime.Now;
+                model.ChildrenItem = "硬件唤醒二级休眠";
+                model.QualifiedValue = ConfigHelper.UdsParameters.GetHX_YJ;
+                model.MeasurementStandard = ConfigHelper.UdsParameters.GetHX_YJ;
+                b1 = YingJian(2);
+                if (b1 == false)
+                {
+                    isSuccess = false;
+                    //model.Result = false;
+                }
+                else
+                {
+                    //model.Result = true;
+                }
+                CommonMethod.Sleep(10000);
+                if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S")
+                {
+                    NewCanHelper.WakeOrSleep(false);
+                    GetWakeSource(model, 3);
+                    CommonMethod.StartSendAwaken();
+                }
+                else
+                {
+                    CommonMethod.StartSendAwaken();
+
+
+                    GetWakeSource(model, 3);
+                }
+
+
+
+                if (NewCanHelper.WakeOrSleep(true) == false)
+                {
+                    LogHelper.MessageBoxShow("工装唤醒失败");
+                }
+                CommonMethod.Unlock();
+                CommonMethod.StartSendUnlock();
+                //读取唤醒源
+
+                CommonMethod.StartSendAwaken();
+
+                model.EndTime = DateTime.Now;
+                if (model.Result == true)
+                {
+                    model.DifferenceVal = "0.000";
+                }
+                else if (model.Result == false)
+                {
+                    model.DifferenceVal = "1.000";
+                }
+                AddModelAction?.Invoke(model);
+
+
+                //if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
+                //{
+                //    PlayUDSHelper.ClearError();
+                //}
+                model = new TestResult();
+                model.StartTime = DateTime.Now;
+                model.ChildrenItem = "帮电唤醒";
+            
+
+                b1 = GuoYa();
+
+
+                if (b1 == false)
+                {
+                    isSuccess = false;
+                    model.Result = false;
+                }
+                else
+                {
+                    model.Result = true;
+                }
+               
+                CommonMethod.StartSendAwaken();
+                CommonMethod.Sleep(10000);
                 if (NewCanHelper.WakeOrSleep(true) == false)
                 {
                     LogHelper.MessageBoxShow("工装唤醒失败");
@@ -2412,6 +2721,32 @@ namespace DetectionProcess.LT
                 model.Result = model.MeasureVal == model.QualifiedValue;
 
             }
+            else if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+            {
+                if (index == 1)
+                {
+                    model.MeasureVal = ZCData.RTCLINK.ToString();
+                }
+                else if (index == 2)
+                {
+                    model.MeasureVal = ZCData.GuoYaLINK.ToString();
+                }
+                else if (index == 3)
+                {
+                    model.MeasureVal = ZCData.YingJianLINK.ToString();
+                }
+                else if (index == 4)
+                {
+                    model.MeasureVal = ZCData.DianLiuLINK.ToString();
+                }
+                else if (index == 5)
+                {
+                    model.MeasureVal = ZCData.CanHXLINK.ToString();
+                }
+
+                model.Result = model.MeasureVal == model.QualifiedValue;
+
+            }
             else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
             {
                 if (index == 1)
@@ -2628,10 +2963,7 @@ namespace DetectionProcess.LT
             #region rtc唤醒
             XiuMian(1);
 
-            if (ConfigHelper.UdsParameters.jiesuo != "RC_PK1B")
-            {
-                CommonMethod.Sleep(3000);
-            }
+            
 
 
             (bool, double) dl;
