@@ -328,6 +328,12 @@ namespace Common
             {
                 threshold = 25;
             }
+            if ( ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" ||
+                ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+
+            {
+                threshold = 20;
+            }
 
             List<double> list = new List<double>();
             DateTime now = DateTime.Now;

@@ -480,6 +480,43 @@ namespace Common.UDS
             }
         }
 
+
+        public static double CanHXLINK
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x5C2), 44, 1, 1, 0, 5);
+            }
+        }
+        public static double RTCLINK
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x5C2), 21, 1, 1, 0, 5);
+            }
+        }
+        public static double DianLiuLINK
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x5C2), 22, 1, 1, 0, 5);
+            }
+        }
+        public static double GuoYaLINK
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x5C2), 40, 1, 1, 0, 5);
+            }
+        }
+        public static double YingJianLINK
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x5C2), 23, 1, 1, 0, 5);
+            }
+        }
+
         public static double CanHXC1046
         {
             get

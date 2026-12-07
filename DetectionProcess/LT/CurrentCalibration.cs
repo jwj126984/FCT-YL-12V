@@ -57,7 +57,8 @@ namespace DetectionProcess.LT
             double kalibKMin = isVOYAHV05 ? 0.91 : 0.92;
 
             if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR" ||
-                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079")
+                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || 
+                ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079")
             {
 
 
@@ -70,6 +71,12 @@ namespace DetectionProcess.LT
                 {
                     PlayUDSHelper.GoToGC();
                     PlayUDSHelper.Biaodinchuwl();
+
+                }
+                else if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+                {
+                    PlayUDSHelper.GoToGC();
+                    PlayUDSHelper.BiaodinchuCAN("27 40");
 
                 }
                 else if (ConfigHelper.UdsParameters.jiesuo == "HQ_C1079")
@@ -116,7 +123,7 @@ namespace DetectionProcess.LT
                 CalibrateTempVal.Add((50, 5, 100));
                 for (int i = 0; i < 2; i++)
                 {
-                    if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                    if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" )
                     {
                         if (i == 0)
                         {
@@ -244,6 +251,11 @@ namespace DetectionProcess.LT
                 {
                     PlayUDSHelper.GoToGC();
                     PlayUDSHelper.Biaodinwl(a_b.Value);
+                }
+                else if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+                {
+                    PlayUDSHelper.GoToGC();
+                    PlayUDSHelper.Biaodincan(a_b.Value,"27 40");
                 }
                 else if (ConfigHelper.UdsParameters.jiesuo == "HQ_C1079")
                 {

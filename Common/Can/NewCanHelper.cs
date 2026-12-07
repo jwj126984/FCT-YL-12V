@@ -342,6 +342,7 @@ namespace Common.Can
         {
             switch (temperature)
             {
+                case -40: return 2100;
                 case -35: return 1000;
                 case -30: return 1000;
                 case -20: return 790;

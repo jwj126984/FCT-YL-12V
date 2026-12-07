@@ -120,9 +120,16 @@ namespace DetectionProcess.LT
                     //var t1 = ZCData.DTemperature1;
                     //var t2 = ZCData.DTemperature2;
                     //var t3 = ZCData.DTemperature3;
-                    if (ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390")
+                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
                     {
                         if (item.QualifiedValue.Value == -40 || item.QualifiedValue.Value == 25)
+                        {
+                            continue;
+                        }
+                    }
+                    if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+                    {
+                        if (item.QualifiedValue.Value == 25)
                         {
                             continue;
                         }

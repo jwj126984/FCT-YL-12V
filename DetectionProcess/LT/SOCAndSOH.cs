@@ -72,18 +72,21 @@ namespace DetectionProcess.LT
 
             PlayUDSHelper.UdsSleep(2);
             CommonMethod.Sleep(1000);
-            
 
 
+            if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+            {
+                CommonMethod.Sleep(10000);
+            }
 
-        //    CommonData.IT6322.SetOutput(false);
-        // //   CommonData.N8331.SetOutPut4(false);
-        //    CommonMethod.StopSendUnlock();
-        //    CommonMethod.StopSendAwaken();
-        //    CommonMethod.Sleep(10000);
-        //    CommonData.IT6322.SetOutput(true);
-        ////    CommonData.N8331.SetOutPut4(true);
-        //    //dl = CommonMethod.GetWorkCurrent();
+            //    CommonData.IT6322.SetOutput(false);
+            // //   CommonData.N8331.SetOutPut4(false);
+            //    CommonMethod.StopSendUnlock();
+            //    CommonMethod.StopSendAwaken();
+            //    CommonMethod.Sleep(10000);
+            //    CommonData.IT6322.SetOutput(true);
+            ////    CommonData.N8331.SetOutPut4(true);
+            //    //dl = CommonMethod.GetWorkCurrent();
             #region 唤醒处理
             NewCanHelper.WakeOrSleep(true);
         //    CommonMethod.StartSendAwaken();
