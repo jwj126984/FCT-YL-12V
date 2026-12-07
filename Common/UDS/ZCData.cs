@@ -784,14 +784,14 @@ namespace Common.UDS
         {
             get
             {
-                return DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.AHC_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.AHC_Startbit), int.Parse(ConfigHelper.UdsParameters.AHC_Len), double.Parse(ConfigHelper.UdsParameters.AHC_Factor), 0, 100, int.Parse(ConfigHelper.UdsParameters.AHC_Offset));
+                return DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.AHC_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.AHC_Startbit), int.Parse(ConfigHelper.UdsParameters.AHC_Len), double.Parse(ConfigHelper.UdsParameters.AHC_Factor), 0, 1000, int.Parse(ConfigHelper.UdsParameters.AHC_Offset));
             }
         }
         public static double AHFS
         {
             get
             {
-                return DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.AHF_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.AHF_Startbit), int.Parse(ConfigHelper.UdsParameters.AHF_Len), double.Parse(ConfigHelper.UdsParameters.AHF_Factor), 0, 100, int.Parse(ConfigHelper.UdsParameters.AHF_Offset));
+                return DataParsing.CanDataParsing(GetData(uint.Parse(ConfigHelper.UdsParameters.AHF_ID, System.Globalization.NumberStyles.HexNumber)), int.Parse(ConfigHelper.UdsParameters.AHF_Startbit), int.Parse(ConfigHelper.UdsParameters.AHF_Len), double.Parse(ConfigHelper.UdsParameters.AHF_Factor), 0, 1000, int.Parse(ConfigHelper.UdsParameters.AHF_Offset));
             }
         }
         #endregion

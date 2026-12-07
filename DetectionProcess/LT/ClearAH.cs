@@ -19,7 +19,7 @@ namespace DetectionProcess.LT
                 CommonMethod.Unlock();
                 bool sent; byte[] response;
                 bool passed = PlayUDSHelper.VoyahClearWithResponse(true, out sent, out response);
-                AddModelAction(new TestResult { ChildrenItem = "清除累积充放电AH", Result = sent });
+                AddModelAction(new TestResult { ChildrenItem = "清除累积充放电AH",MeasureVal = "05 31 01 64 81 01", Result = sent });
                 AddModelAction(new TestResult { ChildrenItem = "UDS响应清除累计充放电AH结果", QualifiedValue = "05 71 01 64 81 00", MeasurementStandard = "05 71 01 64 81 00", MeasureVal = FormatClearResponse(response), Result = passed });
                 CommonData.TestCount++;
                 return passed;
@@ -59,7 +59,7 @@ namespace DetectionProcess.LT
                 return true;
             }
 
-            if(ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+            if(ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" )
             {
                 CommonMethod.Unlock();
                 PlayUDSHelper.ClearAH();

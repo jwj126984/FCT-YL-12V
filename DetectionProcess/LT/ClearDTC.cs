@@ -43,20 +43,20 @@ namespace DetectionProcess.LT
             //   NewCanHelper.SetCellTemperature(45);
 
             var model = new TestResult() { ChildrenItem = "清除故障" };
-            if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" )
-            {
-                CommonMethod.Unlock();
-                CommonMethod.StopSendUnlock();
-                CommonMethod.Sleep(200);
-                bool sent; byte[] response;
-                bool passed = PlayUDSHelper.VoyahClearWithResponse(false, out sent, out response);
-                model.Result = sent;
-                AddModelAction(model);
-                AddModelAction(new TestResult { ChildrenItem = "UDS响应清除故障结果", QualifiedValue = "01 54", MeasurementStandard = "01 54", MeasureVal = ClearAH.FormatClearResponse(response), Result = passed });
-                CommonMethod.StartSendUnlock();
-                CommonData.TestCount++;
-                return passed;
-            }
+            //if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" )
+            //{
+            //    CommonMethod.Unlock();
+            //    CommonMethod.StopSendUnlock();
+            //    CommonMethod.Sleep(200);
+            //    bool sent; byte[] response;
+            //    bool passed = PlayUDSHelper.VoyahClearWithResponse(false, out sent, out response);
+            //    model.Result = sent;
+            //    AddModelAction(model);
+            //    AddModelAction(new TestResult { ChildrenItem = "UDS响应清除故障结果", QualifiedValue = "01 54", MeasurementStandard = "01 54", MeasureVal = ClearAH.FormatClearResponse(response), Result = passed });
+            //    CommonMethod.StartSendUnlock();
+            //    CommonData.TestCount++;
+            //    return passed;
+            //}
             //model.
             CommonMethod.Unlock();
             PlayUDSHelper.ClearError();
