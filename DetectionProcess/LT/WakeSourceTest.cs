@@ -327,7 +327,7 @@ namespace DetectionProcess.LT
                 TestResult model;
 
                 if (ConfigHelper.UdsParameters.jiesuo != "ChangAn_B216" && ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390" && ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) != "AVATR" &&
-                    ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" && ConfigHelper.UdsParameters.jiesuo != "WL_F710S" && ConfigHelper.UdsParameters.jiesuo != "T09_M" && ConfigHelper.UdsParameters.jiesuo != "WL_C1046")
+                     ConfigHelper.UdsParameters.jiesuo != "WL_F710S" && ConfigHelper.UdsParameters.jiesuo != "T09_M" && ConfigHelper.UdsParameters.jiesuo != "WL_C1046")
                 {
                     model = new TestResult();
                     model.StartTime = DateTime.Now;
@@ -428,7 +428,7 @@ namespace DetectionProcess.LT
                 else if (ConfigHelper.UdsParameters.jiesuo != "VOYAH_H47A" && ConfigHelper.UdsParameters.jiesuo != "WL_C1046" && ConfigHelper.UdsParameters.jiesuo != "VOYAH_H97" &&
                     ConfigHelper.UdsParameters.jiesuo != "ChangAn_B216" && ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390" &&
                     ConfigHelper.UdsParameters.jiesuo != "HQ_E702" && ConfigHelper.UdsParameters.jiesuo != "HQ_C1079" &&
-                    ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) != "AVATR" && ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" &&
+                    ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) != "AVATR" &&
                     ConfigHelper.UdsParameters.jiesuo != "WL_F710S" && ConfigHelper.UdsParameters.jiesuo != "T09_M" && ConfigHelper.UdsParameters.jiesuo != "DF_DH1" && ConfigHelper.UdsParameters.jiesuo != "DF_XY-A")
                 {
                     model = new TestResult();
@@ -834,7 +834,7 @@ namespace DetectionProcess.LT
                 TestResult model;
 
                 if (ConfigHelper.UdsParameters.jiesuo != "ChangAn_B216" && ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390" && ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) != "AVATR" &&
-                    ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" && ConfigHelper.UdsParameters.jiesuo != "WL_F710S" && ConfigHelper.UdsParameters.jiesuo != "T09_M" && ConfigHelper.UdsParameters.jiesuo != "WL_C1046")
+                     ConfigHelper.UdsParameters.jiesuo != "WL_F710S" && ConfigHelper.UdsParameters.jiesuo != "T09_M" && ConfigHelper.UdsParameters.jiesuo != "WL_C1046")
                 {
                     model = new TestResult();
                     model.StartTime = DateTime.Now;
@@ -1398,7 +1398,7 @@ namespace DetectionProcess.LT
                 CommonData.TestCount++;
                 return isSuccess;
             }
-            else if(ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" )
+            else if(ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C")
             {
 
                 //判断是否存在休眠电流 流程
@@ -3094,7 +3094,7 @@ namespace DetectionProcess.LT
             }
             CommonData.IT6322.SetOutput(true);
 
-            if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" ||
+            if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" ||
                 ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S")
             {
                 CommonMethod.Sleep(10000);
@@ -3247,8 +3247,8 @@ namespace DetectionProcess.LT
             NewCanHelper.MOSControlVoltageEnable(true, false, false, gd: true);
             CommonMethod.Sleep(100);
             //控制电流正向采集
-            if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR" ||
-                ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "T09_M"  )
+            if ( ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || 
+               ConfigHelper.UdsParameters.jiesuo == "T09_M"  )
             {
                 NewCanHelper.CtrolTotalCurrentCollection(false);
             }
@@ -3354,7 +3354,7 @@ namespace DetectionProcess.LT
             #region rtc唤醒
             XiuMian(1);
 
-            if (ConfigHelper.UdsParameters.jiesuo != "RC_PK1B")
+            if (ConfigHelper.UdsParameters.jiesuo != "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo != "RC_PK2C")
             {
                 CommonMethod.Sleep(3000);
             }

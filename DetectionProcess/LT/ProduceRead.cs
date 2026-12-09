@@ -521,6 +521,66 @@ namespace DetectionProcess.LT
 
 
                 }
+                else if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E15")
+                {
+                    string s1 = null;
+                    string s2 = null;
+                    string s3 = null;
+                    string s4 = null;
+
+
+
+                    s1 = PlayUDSHelper.GetYJRJ(0).Trim();
+                    s2 = PlayUDSHelper.GetYJRJ(1).Trim();
+            
+                    s3 = PlayUDSHelper.GetYJRJ(2).Trim();
+                    s4 = PlayUDSHelper.GetVersion(1).TrimEnd('\0');
+
+
+                    TestResult model = new TestResult();
+                    model.ChildrenItem = "软件版本号";
+                    model.StartTime = DateTime.Now;
+                    model.EndTime = DateTime.Now;
+                    model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
+                    model.MeasurementStandard = "";
+                    model.MeasureVal = s1;
+                    model.Result = model.MeasureVal == model.QualifiedValue;
+                    AddModelAction(model);
+
+                    model = new TestResult();
+                    model.ChildrenItem = "硬件版本号";
+                    model.StartTime = DateTime.Now;
+                    model.EndTime = DateTime.Now;
+                    model.QualifiedValue = ConfigHelper.UdsParameters.YJ_DATA;
+                    model.MeasurementStandard = "";
+                    model.MeasureVal = s2;
+                    model.Result = model.MeasureVal == model.QualifiedValue;
+                    AddModelAction(model);
+
+                    model = new TestResult();
+                    model.ChildrenItem = "BOOT版本号";
+                    model.StartTime = DateTime.Now;
+                    model.EndTime = DateTime.Now;
+                    model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
+                    model.MeasurementStandard = "";
+                    model.MeasureVal = s3;
+                    model.Result = model.MeasureVal == model.QualifiedValue;
+                    AddModelAction(model);
+
+                    model = new TestResult();
+                    model.ChildrenItem = "内部软件版本号";
+                    model.StartTime = DateTime.Now;
+                    model.EndTime = DateTime.Now;
+                    model.QualifiedValue = ConfigHelper.UdsParameters.KHYJ_DATA;
+                    model.MeasurementStandard = "";
+                    model.MeasureVal = s4;
+                    model.Result = model.MeasureVal == model.QualifiedValue;
+                    AddModelAction(model);
+
+
+
+
+                }
                 else
                 {
 

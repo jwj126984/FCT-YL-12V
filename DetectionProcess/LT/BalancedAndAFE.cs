@@ -181,7 +181,7 @@ namespace DetectionProcess.LT
             CommonData.TestCount++;
 
 
-            if (ConfigHelper.UdsParameters.jiesuo != "VOYAH_H47A" && ConfigHelper.UdsParameters.jiesuo != "VOYAH_H97")
+            if (ConfigHelper.UdsParameters.jiesuo != "VOYAH_H47A" && ConfigHelper.UdsParameters.jiesuo != "VOYAH_H97" && ConfigHelper.UdsParameters.jiesuo != "ChangAn_B216")
             {
                 try
                 {
@@ -190,7 +190,7 @@ namespace DetectionProcess.LT
                     CommonMethod.StopSendUnlock();
 
                     CommonMethod.Unlock();
-                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15")
                     {
                         var temp = PlayUDSHelper.UdsSleep(1);
                         if (temp == null)

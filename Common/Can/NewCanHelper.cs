@@ -352,6 +352,7 @@ namespace Common.Can
                 case 44: return 1000;
                 case 45: return 48;
                 case 56: return 1000;
+                case 70: return 21;
                 case 85: return 13;
                 case 86: return 1000;
                 case 125: return 4;

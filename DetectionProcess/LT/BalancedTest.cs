@@ -263,7 +263,9 @@ namespace DetectionProcess.LT
                 CommonData.TestCount++;
                 return true;
             }
-            else if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+            else if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || 
+                ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || 
+                ConfigHelper.UdsParameters.jiesuo == "AVATR_E15")
             {
                 LogHelper.Debug("------均衡测试------");
                 CommonData.Relay.SetRelayCard1(18, true);

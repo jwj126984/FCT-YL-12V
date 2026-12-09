@@ -51,9 +51,9 @@ namespace DetectionProcess.LT
             //{
             CommonMethod.Unlock();
             CommonMethod.StartSendUnlock();
-
+            NewCanHelper.SetCellTemperature(85);
             //}
-
+         
 
 
             //   AddModelAction(new TestResult() { ChildrenItem = "复位", Extend1 = "-1" });
@@ -116,7 +116,8 @@ namespace DetectionProcess.LT
 
             }
             else if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || 
-                ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1")
+                ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" ||
+                ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216")
             {
 
                 var temp1 = PlayUDSHelper.GETEEPROM();
@@ -125,7 +126,16 @@ namespace DetectionProcess.LT
              
                 
                     CommonMethod.Sleep(1000);
-                    byte[] bytes = new byte[] { 0x04, temp1[5], temp1[6], temp1[7], 0x01 };
+                byte[] bytes;
+                if (temp1[0] == 0x10)
+                {
+                    bytes = new byte[] { 0x04, temp1[5], temp1[6], temp1[7], 0x01 };
+                }
+                else
+                {
+                    bytes = new byte[] { 0x04, temp1[4], temp1[5], temp1[6], 0x01 };
+                }
+                  
 
                     temp = PlayUDSHelper.EEPROMWL(bytes);
                
@@ -145,7 +155,7 @@ namespace DetectionProcess.LT
                 AddModelAction(model);
 
             }
-            else if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216")
+            else if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "HQ_E702")
             {
                 var temp = PlayUDSHelper.EEPROMHQ();
 
@@ -267,8 +277,8 @@ namespace DetectionProcess.LT
                 AddModelAction(new TestResult() { ChildrenItem = "复位失败" });
                 throw new Exception($"复位失败");
             }
-           
 
+            NewCanHelper.SetCellTemperature(25);
             NewCanHelper.WakeOrSleep(true);
             CommonMethod.Sleep(1000);
             CommonMethod.Unlock();

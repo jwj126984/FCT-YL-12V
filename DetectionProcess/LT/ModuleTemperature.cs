@@ -120,7 +120,7 @@ namespace DetectionProcess.LT
                     //var t1 = ZCData.DTemperature1;
                     //var t2 = ZCData.DTemperature2;
                     //var t3 = ZCData.DTemperature3;
-                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C")
                     {
                         if (item.QualifiedValue.Value == -40 || item.QualifiedValue.Value == 25)
                         {

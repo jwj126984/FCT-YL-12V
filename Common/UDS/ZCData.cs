@@ -448,35 +448,35 @@ namespace Common.UDS
         {
             get
             {
-                return DataParsing.CanDataParsing(GetData(0x552), 24, 1, 1, 0, 5);
+                return DataParsing.CanDataParsing(GetData(0x552), 32, 1, 1, 0, 5);
             }
         }
         public static double RTC612
         {
             get
             {
-                return DataParsing.CanDataParsing(GetData(0x552), 25, 1, 1, 0, 5);
+                return DataParsing.CanDataParsing(GetData(0x552), 33, 1, 1, 0, 5);
             }
         }
         public static double DianLiu612
         {
             get
             {
-                return DataParsing.CanDataParsing(GetData(0x552), 26, 1, 1, 0, 5);
+                return DataParsing.CanDataParsing(GetData(0x552), 34, 1, 1, 0, 5);
             }
         }
         public static double GuoYa612
         {
             get
             {
-                return DataParsing.CanDataParsing(GetData(0x552), 27, 1, 1, 0, 5);
+                return DataParsing.CanDataParsing(GetData(0x552), 35, 1, 1, 0, 5);
             }
         }
         public static double YingJian612
         {
             get
             {
-                return DataParsing.CanDataParsing(GetData(0x552), 28, 1, 1, 0, 5);
+                return DataParsing.CanDataParsing(GetData(0x552), 36, 1, 1, 0, 5);
             }
         }
 

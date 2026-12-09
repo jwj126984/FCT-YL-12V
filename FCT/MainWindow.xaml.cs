@@ -940,11 +940,11 @@ namespace FCT
                                 {
                                     CommonMethod.Sleep(8000);
                                 }
-                                if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+                                if (ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216")
                                 {
                                     CommonMethod.Sleep(10000);
                                 }
-                                CommonMethod.StartSendAwaken();
+                                CommonMethod.StartSendAwaken(); 
                                 if (CommonMethod.Unlock() == false)
                                 {
                                     LogHelper.WriteLog($"解锁失败", true);
@@ -1620,7 +1620,7 @@ namespace FCT
                 }
                 else if (jiesuo == "AVATR_E15")
                 {
-                    detectItems = "CanTRTest,ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,MOSSleepKeep,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeSourceTest,SleepingCurrent,EEPROMTest,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
+                    detectItems = "CanTRTest,ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,MOSSleepKeep,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeCalibration,WakeSourceTest,SleepingCurrent,EEPROMTest,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
                 }
                 else if (jiesuo == "T09_M")
                 {
@@ -1691,11 +1691,8 @@ namespace FCT
                    "CurrentCollection," +
                    "endcs";
                 }
-                else if (jiesuo == "RC_PK2C")
-                {
-                    detectItems = "ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeSourceTest,SleepingCurrent,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
-                }
-                else if (jiesuo == "RC_PK1B")
+               
+                else if (jiesuo == "RC_PK1B" || jiesuo == "RC_PK2C")
                 {
                     detectItems = "ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeCalibration,WakeSourceTest,SleepingCurrent,ClearAH,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
                 }

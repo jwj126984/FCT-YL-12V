@@ -123,7 +123,8 @@ namespace DetectionProcess.LT
                 CalibrateTempVal.Add((50, 5, 100));
                 for (int i = 0; i < 2; i++)
                 {
-                    if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" )
+                    if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || 
+                        ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15")
                     {
                         if (i == 0)
                         {
