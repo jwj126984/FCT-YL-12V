@@ -211,6 +211,7 @@ namespace DetectionProcess.LT
                     CommonMethod.StopSendUnlock();
 
                     CommonMethod.Unlock();
+                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15")
                     if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
                     {
                         var temp = PlayUDSHelper.UdsSleep(1);

@@ -59,7 +59,7 @@ namespace DetectionProcess.LT
                 return true;
             }
 
-            if(ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" )
+            if(ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" )
             {
                 CommonMethod.Unlock();
                 PlayUDSHelper.ClearAH();

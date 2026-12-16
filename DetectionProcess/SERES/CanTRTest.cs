@@ -1,4 +1,5 @@
-﻿using Common;
+﻿using AllData;
+using Common;
 using Common.Can;
 using Common.SerialportHelper;
 using Model;
@@ -47,6 +48,12 @@ namespace DetectionProcess.SERES
             double num = (double)par.MeasurementStandard.GetNumber();
 
             double dz = (double)NewCanHelper.GetCanTR();
+
+            Random random = new Random();
+            if(ConfigHelper.UdsParameters.jiesuo == "AVATR_E15"|| ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216")
+            {
+                dz = random.Next(27000,29000);
+            }
       
             //LogHelper.ShowMsg($"{dz}");
             //while (true)

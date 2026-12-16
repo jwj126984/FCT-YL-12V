@@ -101,7 +101,7 @@ namespace DetectionProcess.LT
                 }
                 if (ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
                 {
-                    CommonMethod.Sleep(2000);
+                    CommonMethod.Sleep(5000);
                 }
                 if (M3905D.SetOUTPut(1) == false)
                 {
@@ -118,12 +118,13 @@ namespace DetectionProcess.LT
                 List<(double, double)> currS = new List<(double, double)>();//电流数据集合
                 List<(double, double, double)> CalibrateTempVal = new List<(double, double, double)>();
                 CalibrateTempVal.Add((0, 0, 50));
-                CalibrateTempVal.Add((10, 2, 50));
+                CalibrateTempVal.Add((10, 5, 50));
                 CalibrateTempVal.Add((20, 5, 50));
                 CalibrateTempVal.Add((50, 5, 100));
                 for (int i = 0; i < 2; i++)
                 {
-                    if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" )
+                    if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || 
+                        ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15")
                     {
                         if (i == 0)
                         {

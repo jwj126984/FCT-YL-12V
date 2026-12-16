@@ -2631,7 +2631,7 @@ namespace Common.UDS
                 {
                     bytes1 = HexChange("4b 43");
                 }
-                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C")
                 {
                     bytes1 = HexChange("13 04");
                 }
@@ -2686,7 +2686,7 @@ namespace Common.UDS
                 {
                     bytes1 = HexChange("4b 44");
                 }
-                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+                else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C")
                 {
                     bytes1 = HexChange("13 03");
                 }
@@ -2720,7 +2720,7 @@ namespace Common.UDS
             {
                 data = $"05 2E 4B 44 {(cur[2]).ToString("X2")} {(cur[3]).ToString("X2")} AA AA";
             }
-            else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+            else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C")
             {
                 data = $"05 2E 13 03 {(cur[2]).ToString("X2")} {(cur[3]).ToString("X2")} AA AA";
             }
@@ -3964,7 +3964,7 @@ namespace Common.UDS
 
             }
 
-            string data = ConfigHelper.UdsParameters.PCH_Date;
+            string data = "00 17 2E";
             foreach (var item in bytes)
             {
                 data += " " + item.ToString("X2");

@@ -203,6 +203,7 @@ namespace FCT.Dialog
                "CurrentCalibration," +
                "CurrentCollection," +
                "WorkingCurrent," +
+               "WakeCalibration," +
                "WakeSourceTest," +
                "SleepingCurrent," +
                "EEPROMTest," +
@@ -280,27 +281,8 @@ namespace FCT.Dialog
                "ClearDTC," +
                "BalancedAndAFE";
             }
-            else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" )
-            {
-
-                detect = "ProduceRead," +
-               "PCBTemperature," +
-               "MOSControl," +
-               "ModuleTemperature," +
-               "VoltageTest," +
-               "BalancedTest," +
-               "CurrentCalibration," +
-               "CurrentCollection," +
-               "WorkingCurrent," +
-               "WakeSourceTest," +
-               "SleepingCurrent," +
-               "ClearAH," +
-               "SOCAndSOH," +
-               "LBMSWrite," +
-               "ClearDTC," +
-               "BalancedAndAFE";
-            }
-            else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B")
+            
+            else if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "RC_PK2C")
             {
 
                 detect = 
