@@ -956,6 +956,73 @@ namespace DetectionProcess.LT
                             }
 
                         }
+                        else if (ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97")
+                        {
+                            if (i == 0)
+                            {
+                                var modelTemp = new TestResult();
+                                modelTemp.ChildrenItem = $"正向[{CalibrateTempVal[t].Item1}-{CalibrateTempVal[t + 1].Item1}]K";
+                                modelTemp.MeasureVal = K[i, t].ToString("0.000");
+                                modelTemp.MeasurementStandard = $"[{kalibKMin},1.09]";
+                                if (K[i, t] >= kalibKMin && K[i, t] <= 1.09)
+                                {
+                                    modelTemp.Result = true;
+                                }
+                                else
+                                {
+                                    modelTemp.Result = false;
+                                }
+
+
+
+                                AddModelAction(modelTemp);
+
+                                modelTemp = new TestResult();
+                                modelTemp.ChildrenItem = $"正向[{CalibrateTempVal[t].Item1} - {CalibrateTempVal[t + 1].Item1}]B";
+                                modelTemp.MeasureVal = B[i, t].ToString("0.000");
+                                modelTemp.MeasurementStandard = "[-0.9,1.1]";
+                                if (B[i, t] >= -0.9 && B[i, t] <= 1.1)
+                                {
+                                    modelTemp.Result = true;
+                                }
+                                else
+                                {
+                                    modelTemp.Result = false;
+                                }
+                                AddModelAction(modelTemp);
+                            }
+                            else
+                            {
+                                var modelTemp = new TestResult();
+                                modelTemp.ChildrenItem = $"反向[{CalibrateTempVal[t].Item1} - {CalibrateTempVal[t + 1].Item1}]K";
+                                modelTemp.MeasureVal = K[i, t].ToString("0.000");
+                                modelTemp.MeasurementStandard = $"[{kalibKMin},1.09]";
+                                if (K[i, t] >= kalibKMin && K[i, t] <= 1.09)
+                                {
+                                    modelTemp.Result = true;
+                                }
+                                else
+                                {
+                                    modelTemp.Result = false;
+                                }
+
+                                AddModelAction(modelTemp);
+
+                                modelTemp = new TestResult();
+                                modelTemp.ChildrenItem = $"反向[{CalibrateTempVal[t].Item1}  -  {CalibrateTempVal[t + 1].Item1}]B";
+                                modelTemp.MeasureVal = B[i, t].ToString("0.000");
+                                modelTemp.MeasurementStandard = "[-0.9,1.1]";
+                                if (B[i, t] >= -0.9 && B[i, t] <= 1.1)
+                                {
+                                    modelTemp.Result = true;
+                                }
+                                else
+                                {
+                                    modelTemp.Result = false;
+                                }
+                                AddModelAction(modelTemp);
+                            }
+                        }
                         else
                         {
                             if (i == 0)
