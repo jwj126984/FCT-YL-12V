@@ -67,7 +67,7 @@ namespace DetectionProcess.LT
                 var result = PlayUDSHelper.GetBalancedAndAFE();
                 model.EndTime = DateTime.Now;
                 model.ChildrenItem = "回读故障码";
-                model.MeasurementStandard = par.MeasurementStandard;
+                model.MeasurementStandard = model.QualifiedValue;
                 model.Extend1 = "1";
                 if (result == null)
                 {
@@ -173,6 +173,7 @@ namespace DetectionProcess.LT
 
             //    model.Result = false;
             //}
+            model.MeasurementStandard = model.MeasureVal;
             if (ConfigHelper.UdsParameters.jiesuo == "CHERY_E0Y" || ConfigHelper.UdsParameters.jiesuo == "XP_12V" || ConfigHelper.UdsParameters.jiesuo == "QR_S5D")
             {
                 CommonMethod.StopClear();
@@ -189,7 +190,7 @@ namespace DetectionProcess.LT
                 CommonMethod.Sleep(7000);
                 NewCanHelper.WakeOrSleep(false);
                 CommonMethod.Sleep(1000);
-                var temp = ZCData.PackMode;
+                var temp = ZCData.PackModeQM;
                 LogHelper.ShowMsg($"PACKMODE:{temp}");
                 if (temp == 1)
                 {
@@ -202,6 +203,25 @@ namespace DetectionProcess.LT
                
             }
 
+            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518")
+            {
+                NewCanHelper.WakeOrSleep(true);
+                CommonMethod.Sleep(7000);
+                NewCanHelper.WakeOrSleep(false);
+                CommonMethod.Sleep(1000);
+                var temp = ZCData.PackMode;
+                LogHelper.ShowMsg($"PACKMODE:{temp}");
+                if (temp == 1)
+                {
+                    AddModelAction(new TestResult() { ChildrenItem = "硬线唤醒", Result = true });
+                }
+                else
+                {
+                    AddModelAction(new TestResult() { ChildrenItem = "硬线唤醒", Result = false });
+                }
+
+            }
+
             if (ConfigHelper.UdsParameters.jiesuo != "VOYAH_H47A" && ConfigHelper.UdsParameters.jiesuo != "VOYAH_H97")
             {
                 try
@@ -211,7 +231,7 @@ namespace DetectionProcess.LT
                     CommonMethod.StopSendUnlock();
 
                     CommonMethod.Unlock();
-                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15")
+                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15")
              
                     {
                         var temp = PlayUDSHelper.UdsSleep(1);

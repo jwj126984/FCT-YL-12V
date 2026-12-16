@@ -45,7 +45,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s1;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -55,7 +55,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.YJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -65,7 +65,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHRJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s3;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -75,7 +75,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHYJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s4;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -85,7 +85,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.LJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s5;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -110,7 +110,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s1;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -120,7 +120,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.YJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -130,7 +130,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHRJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s3;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -140,7 +140,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHYJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s4;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -150,7 +150,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.LJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s5;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -160,7 +160,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s6;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -186,7 +186,7 @@ namespace DetectionProcess.LT
 
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s1;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     //model.Result = true;
@@ -203,7 +203,7 @@ namespace DetectionProcess.LT
 
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     //model.Result = true;
@@ -224,7 +224,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s1;
                     model.Result = model.QualifiedValue == model.MeasureVal;
                     AddModelAction(model);
@@ -234,7 +234,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHRJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.QualifiedValue == model.MeasureVal;
                     AddModelAction(model);
@@ -262,7 +262,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s1;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -272,7 +272,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.YJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -282,7 +282,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHRJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s3;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -292,7 +292,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHYJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s4;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -302,7 +302,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.LJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s5;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -312,7 +312,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s6;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -340,7 +340,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s1;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -350,7 +350,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.YJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -360,7 +360,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s3;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -370,7 +370,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHYJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s4;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -380,7 +380,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.LJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s5;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -412,7 +412,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s1;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -422,7 +422,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.YJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -432,7 +432,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s3;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -442,7 +442,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHYJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s4;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -452,7 +452,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.LJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s5;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -482,7 +482,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s1;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -492,7 +492,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.YJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -502,7 +502,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s3;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -512,7 +512,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHYJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s4;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -542,7 +542,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s1;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -552,7 +552,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.YJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -562,7 +562,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s3;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -572,7 +572,7 @@ namespace DetectionProcess.LT
                     model.StartTime = DateTime.Now;
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.KHYJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s4;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     AddModelAction(model);
@@ -647,7 +647,7 @@ namespace DetectionProcess.LT
 
                     model.EndTime = DateTime.Now;
                     model.QualifiedValue = ConfigHelper.UdsParameters.RJ_DATA;
-                    model.MeasurementStandard = "";
+                    model.MeasurementStandard = model.QualifiedValue;
                     model.MeasureVal = s2;
                     model.Result = model.MeasureVal == model.QualifiedValue;
                     //model.Result = true;
@@ -670,7 +670,7 @@ namespace DetectionProcess.LT
                         // var s2 = PlayUDSHelper.GetVersion(1).Trim();
                         model.EndTime = DateTime.Now;
                         model.QualifiedValue = ConfigHelper.UdsParameters.YJ_DATA;
-                        model.MeasurementStandard = "";
+                        model.MeasurementStandard = model.QualifiedValue;
                         model.MeasureVal = s1;
                         model.Result = model.MeasureVal == model.QualifiedValue;
                         //model.Result = true;
@@ -691,7 +691,7 @@ namespace DetectionProcess.LT
 
                         model.EndTime = DateTime.Now;
                         model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                        model.MeasurementStandard = "";
+                        model.MeasurementStandard = model.QualifiedValue;
                         model.MeasureVal = s3;
                         model.Result = model.MeasureVal == model.QualifiedValue;
                         //model.Result = true;
@@ -710,7 +710,7 @@ namespace DetectionProcess.LT
 
                         model.EndTime = DateTime.Now;
                         model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                        model.MeasurementStandard = "";
+                        model.MeasurementStandard = model.QualifiedValue;
                         model.MeasureVal = s3;
                         model.Result = model.MeasureVal == model.QualifiedValue;
                         //model.Result = true;
@@ -730,7 +730,7 @@ namespace DetectionProcess.LT
 
                         model.EndTime = DateTime.Now;
                         model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                        model.MeasurementStandard = "";
+                        model.MeasurementStandard = model.QualifiedValue;
                         model.MeasureVal = s3;
                         model.Result = model.MeasureVal == model.QualifiedValue;
                         //model.Result = true;
@@ -749,7 +749,7 @@ namespace DetectionProcess.LT
 
                         model.EndTime = DateTime.Now;
                         model.QualifiedValue = ConfigHelper.UdsParameters.BOOT_DATA;
-                        model.MeasurementStandard = "";
+                        model.MeasurementStandard = model.QualifiedValue;
                         model.MeasureVal = s3;
                         model.Result = model.MeasureVal == model.QualifiedValue;
                         //model.Result = true;
@@ -766,7 +766,7 @@ namespace DetectionProcess.LT
 
                         model.EndTime = DateTime.Now;
                         model.QualifiedValue = ConfigHelper.UdsParameters.KHYJ_DATA;
-                        model.MeasurementStandard = "";
+                        model.MeasurementStandard = model.QualifiedValue;
                         model.MeasureVal = s4;
                         model.Result = model.MeasureVal == model.QualifiedValue;
                         //model.Result = true;

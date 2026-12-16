@@ -355,7 +355,7 @@ namespace Common.UDS
 
             if (ConfigHelper.SelectType != "seres" && ConfigHelper.UdsParameters.jiesuo != "JAC_X6" && ConfigHelper.UdsParameters.jiesuo != "DF_XY-A" &&
                 ConfigHelper.UdsParameters.jiesuo != "DF_DH1" && ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390" && ConfigHelper.UdsParameters.jiesuo != "HQ_E702" && 
-                ConfigHelper.UdsParameters.jiesuo != "HQ_C1079" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM" &&
+                ConfigHelper.UdsParameters.jiesuo != "HQ_C1079" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518" &&
                 ConfigHelper.UdsParameters.jiesuo != "ChangAn_B216" && ConfigHelper.UdsParameters.jiesuo != "QR_C1068" && ConfigHelper.UdsParameters.jiesuo != "WL_F710S" && 
                 ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" && ConfigHelper.UdsParameters.jiesuo != "RC_PK1B" && ConfigHelper.UdsParameters.jiesuo != "LINKTOUR_LL01")
 
@@ -1435,7 +1435,7 @@ namespace Common.UDS
 
             if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" ||
                 ConfigHelper.UdsParameters.jiesuo == "JAC_X6" || ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" ||
-                ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||
+                ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518" ||
                 ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "CN_D7")
             {
                 len = 0x40;
@@ -2211,7 +2211,7 @@ namespace Common.UDS
             LogHelper.Debug($"SOC标定{soc}");
             List<byte> arr = HexChange(ConfigHelper.UdsParameters.SOCT_DID);
             byte b = (byte)(soc * 2);
-            if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+            if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
             {
                 b = (byte)(soc);
             }
@@ -2320,7 +2320,7 @@ namespace Common.UDS
             byte RESULT = 0;
 
 
-            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518")
             {
                 var temp = Send(arr.ToArray(), byte.Parse(ConfigHelper.UdsParameters.EEPROM_SID, System.Globalization.NumberStyles.HexNumber), isudslen: false);
 

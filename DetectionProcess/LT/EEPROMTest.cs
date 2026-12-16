@@ -117,7 +117,7 @@ namespace DetectionProcess.LT
             }
             else if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || 
                 ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" ||
-                ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+                ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518")
                
             {
 
@@ -146,12 +146,12 @@ namespace DetectionProcess.LT
                 model.EndTime = DateTime.Now;
                 model.ChildrenItem = par.ChildrenItem;
                 model.Extend1 = "1";
-                model.MeasureVal = "";
 
                 model.MeasureVal = temp.ToString();
 
                 model.Result = temp != 0;
                 model.QualifiedValue = ">0";
+                model.MeasurementStandard = model.QualifiedValue;
                 //model.MeasureVal = "0";
                 AddModelAction(model);
 

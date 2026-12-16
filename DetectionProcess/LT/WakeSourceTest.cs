@@ -777,7 +777,7 @@ namespace DetectionProcess.LT
                 return isSuccess;
             }
 
-            else if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+            else if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518")
             {
                 //判断是否存在休眠电流流程
                 var tempPar = CommonData.CurrentUserDetects.Select(m => m.Item1).FirstOrDefault(m => m == "SleepingCurrent");
@@ -2960,7 +2960,7 @@ namespace DetectionProcess.LT
         {
             CommonMethod.Sleep(50);
             if (ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" ||
-                ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" || ConfigHelper.UdsParameters.jiesuo == "T09_M")
+                ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518" || ConfigHelper.UdsParameters.jiesuo == "T09_M")
             {
 
                 model.MeasureVal = ZCData.HXY.ToString();
@@ -3305,7 +3305,7 @@ namespace DetectionProcess.LT
 
             #region rtc唤醒
             
-            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518")
             {
                 XiuMian(0);
             }
@@ -3557,7 +3557,7 @@ namespace DetectionProcess.LT
                 LogHelper.ShowMsg("硬件唤醒成功");
             }
 
-            if (ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" || ConfigHelper.UdsParameters.jiesuo == "CN_D7" || 
+            if (ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518" || ConfigHelper.UdsParameters.jiesuo == "CN_D7" || 
                 ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A")
             {
                 CommonMethod.Sleep(1000);

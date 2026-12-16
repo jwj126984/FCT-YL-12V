@@ -944,7 +944,7 @@ namespace FCT
                                 {
                                     CommonMethod.Sleep(10000);
                                 }
-                                if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+                                if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518")
                                 {
                                     CommonMethod.Sleep(5000);
                                 }
@@ -1626,7 +1626,7 @@ namespace FCT
                 {
                     detectItems = "CanTRTest,ProduceRead,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,MOSSleepKeep,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeCalibration,WakeSourceTest,SleepingCurrent,EEPROMTest,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
                 }
-                else if (jiesuo == "AVATR_E518-QM")
+                else if (jiesuo == "AVATR_E518-QM" || jiesuo == "AVATR_E518")
                 {
                     detectItems = "CanTRTest,ProduceRead,KeyWrite,PCBTemperature,MOSControl,ModuleTemperature,VoltageTest,BalancedTest,MOSSleepKeep,CurrentCalibration,CurrentCollection,WorkingCurrent,WakeSourceTest,SleepingCurrent,EEPROMTest,SOCAndSOH,LBMSWrite,ClearDTC,BalancedAndAFE";
                 }

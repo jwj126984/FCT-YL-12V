@@ -212,7 +212,7 @@ namespace FCT.Dialog
                "ClearDTC," +
                "BalancedAndAFE";
             }
-            else if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+            else if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518")
             {
                 detect = "CanTRTest," +
                "ProduceRead," +
@@ -1029,7 +1029,7 @@ namespace FCT.Dialog
 
             });
             if (ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046" ||
-                ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "T09_M")
+                ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" || ConfigHelper.UdsParameters.jiesuo == "T09_M")
             {
                 testItem.Add(new UdsTestItem
                 {

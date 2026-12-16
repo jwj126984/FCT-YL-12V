@@ -47,7 +47,7 @@ namespace DetectionProcess.LT
                 //LogHelper.ShowMsg("解锁成功");
             }
 
-            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518")
             {
                 CommonMethod.SetN8331(12);
                 CommonMethod.Sleep(5000);
@@ -116,7 +116,7 @@ namespace DetectionProcess.LT
             model.QualifiedValue = par.QualifiedValue.Value.ToString("0.000");
             model.MeasureVal = ZCData.SOC.ToString("0.000");
             LogHelper.Debug($"整车SOC转换后为{model.MeasureVal}");
-            model.MeasurementStandard = par.MeasurementStandard;
+            model.MeasurementStandard = model.QualifiedValue;
             model.DifferenceVal = (double.Parse(model.MeasureVal) - double.Parse(model.QualifiedValue)).ToString("0.000");
             model.Result = double.Parse(model.MeasureVal) == par.QualifiedValue;
             AddModelAction(model);
@@ -137,7 +137,7 @@ namespace DetectionProcess.LT
                 model.QualifiedValue = par.QualifiedValue.Value.ToString("0.000");
                 model.MeasureVal = ZCData.SOH.ToString("0.000");
                 LogHelper.Debug($"整车SOH转换后为{model.MeasureVal}");
-                model.MeasurementStandard = par.MeasurementStandard;
+                model.MeasurementStandard = model.QualifiedValue;
                 model.DifferenceVal = (double.Parse(model.MeasureVal) - double.Parse(model.QualifiedValue)).ToString("0.000");
                 model.Result = double.Parse(model.MeasureVal) == par.QualifiedValue;
                 AddModelAction(model);

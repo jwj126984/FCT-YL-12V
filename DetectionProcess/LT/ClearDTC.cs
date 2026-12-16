@@ -70,6 +70,7 @@ namespace DetectionProcess.LT
             {
                 model.Result = true;
                 model.MeasureVal = "14 FF FF FF";
+                model.MeasurementStandard = model.MeasureVal;
                 AddModelAction(model);
             }
             else

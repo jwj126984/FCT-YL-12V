@@ -24,7 +24,7 @@ namespace DetectionProcess.LT
             var MINT = par.MinVal;
 
             if (ConfigHelper.UdsParameters.jiesuo == "HQ_E702"  || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || 
-                ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046"|| ConfigHelper.UdsParameters.jiesuo == "CN_D7" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||
+                ConfigHelper.UdsParameters.jiesuo == "T09_M" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046"|| ConfigHelper.UdsParameters.jiesuo == "CN_D7" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||ConfigHelper.UdsParameters.jiesuo == "AVATR_E518" ||
                 ConfigHelper.UdsParameters.jiesuo == "QR_C1068" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A")
             {
                 DateTime startTime = DateTime.Now;
@@ -79,7 +79,7 @@ namespace DetectionProcess.LT
                 model.Result = Math.Abs((ts1.Item2 - pcb)) <= num && ts1.Item2 >= MINT && ts1.Item2 <= MAXT;
                 AddModelAction(model);
 
-                if (ConfigHelper.UdsParameters.jiesuo != "QR_C1068" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM")
+                if (ConfigHelper.UdsParameters.jiesuo != "QR_C1068" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518")
                 {
                     model = new TestResult();
                     model.MeasurementStandard = "≤±2℃";

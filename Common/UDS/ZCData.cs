@@ -764,11 +764,19 @@ namespace Common.UDS
             }
         }
 
-        public static double PackMode
+        public static double PackModeQM
         {
             get
             {
                 return DataParsing.CanDataParsing(GetData(0x339), 260, 4, 1, 0, 15, 0);
+            }
+        }
+
+        public static double PackMode
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x337), 260, 4, 1, 0, 15, 0);
             }
         }
 

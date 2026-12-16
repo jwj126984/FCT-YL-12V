@@ -246,7 +246,7 @@ namespace DetectionProcess.LT
 
                     Thread.Sleep(500);
 
-                    if (ConfigHelper.UdsParameters.jiesuo != "AVATR_E15" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM")
+                    if (ConfigHelper.UdsParameters.jiesuo != "AVATR_E15" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518")
                     {
                         if (PlayUDSHelper.VersionCalibateCA(par.MeasurementStandard) == false)
                         {
@@ -463,7 +463,7 @@ namespace DetectionProcess.LT
                 DateTime end = DateTime.Now;
                 var span = (end - start).TotalSeconds / 2;
 
-                if (ConfigHelper.UdsParameters.jiesuo != "XP_12V" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E15" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM")
+                if (ConfigHelper.UdsParameters.jiesuo != "XP_12V" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E15" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518")
                 {
                     if (par != null)
                     {
