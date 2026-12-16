@@ -828,6 +828,7 @@ namespace DetectionProcess.LT
                         //model.Result = true;
                     }
                     CommonMethod.StartSendAwaken();
+                CommonMethod.Sleep(1000);
                     GetWakeSource(model, 1);
                     if (NewCanHelper.WakeOrSleep(true) == false)
                     {
