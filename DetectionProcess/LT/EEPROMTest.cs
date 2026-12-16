@@ -128,7 +128,7 @@ namespace DetectionProcess.LT
                 
                     CommonMethod.Sleep(1000);
                 byte[] bytes;
-                if (temp1[0] == 0x10)
+                if (temp1[0] == 0x00)
                 {
                     bytes = new byte[] { 0x04, temp1[5], temp1[6], temp1[7], 0x01 };
                 }
