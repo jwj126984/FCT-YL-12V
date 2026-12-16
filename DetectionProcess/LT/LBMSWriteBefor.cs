@@ -232,7 +232,7 @@ namespace DetectionProcess.LT
 
                 if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR")
                 {
-
+                   
 
                     if (PlayUDSHelper.BarCodeCalibrateCA(barCode) == false)
                     {
@@ -241,12 +241,12 @@ namespace DetectionProcess.LT
                         throw new Exception("批次号写入失败");
 
                     }
-
+                    barCode = barCode.Substring(0, 6) + barCode.Substring(7, 5);
 
 
                     Thread.Sleep(500);
 
-                    if (ConfigHelper.UdsParameters.jiesuo != "AVATR_E15")
+                    if (ConfigHelper.UdsParameters.jiesuo != "AVATR_E15" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM")
                     {
                         if (PlayUDSHelper.VersionCalibateCA(par.MeasurementStandard) == false)
                         {
@@ -463,7 +463,7 @@ namespace DetectionProcess.LT
                 DateTime end = DateTime.Now;
                 var span = (end - start).TotalSeconds / 2;
 
-                if (ConfigHelper.UdsParameters.jiesuo != "XP_12V" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E15")
+                if (ConfigHelper.UdsParameters.jiesuo != "XP_12V" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E15" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM")
                 {
                     if (par != null)
                     {

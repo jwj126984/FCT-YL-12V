@@ -56,7 +56,7 @@ namespace DetectionProcess.LT
             bool isVOYAHV05 = ConfigHelper.UdsParameters.jiesuo == "VOYAH_H47A" || ConfigHelper.UdsParameters.jiesuo == "VOYAH_H97";
             double kalibKMin = isVOYAHV05 ? 0.91 : 0.92;
 
-            if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR" ||
+            if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390"  || ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" ||
                 ConfigHelper.UdsParameters.jiesuo == "RC_PK2C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "RC_PK1B" || 
                 ConfigHelper.UdsParameters.jiesuo == "WL_C1046" || ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079")
             {
@@ -732,7 +732,8 @@ namespace DetectionProcess.LT
                             throw new Exception($"电流差距过大，电源输出值{y0}，产品回读值{x0}");
                         }
                     }
-                    if (ConfigHelper.UdsParameters.jiesuo == "GreatWall_C03" || ConfigHelper.UdsParameters.jiesuo == "CN_D7" || ConfigHelper.UdsParameters.jiesuo == "JAC_X6" || ConfigHelper.UdsParameters.jiesuo == "XP_12V")
+                    if (ConfigHelper.UdsParameters.jiesuo == "GreatWall_C03" || ConfigHelper.UdsParameters.jiesuo == "CN_D7" || ConfigHelper.UdsParameters.jiesuo == "JAC_X6" || 
+                        ConfigHelper.UdsParameters.jiesuo == "XP_12V")
                     {
                         if (i == 0)
                         {

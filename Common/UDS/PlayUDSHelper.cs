@@ -354,7 +354,8 @@ namespace Common.UDS
 
 
             if (ConfigHelper.SelectType != "seres" && ConfigHelper.UdsParameters.jiesuo != "JAC_X6" && ConfigHelper.UdsParameters.jiesuo != "DF_XY-A" &&
-                ConfigHelper.UdsParameters.jiesuo != "DF_DH1" && ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390" && ConfigHelper.UdsParameters.jiesuo != "HQ_E702" && ConfigHelper.UdsParameters.jiesuo != "HQ_C1079" &&
+                ConfigHelper.UdsParameters.jiesuo != "DF_DH1" && ConfigHelper.UdsParameters.jiesuo != "ChangAn_C390" && ConfigHelper.UdsParameters.jiesuo != "HQ_E702" && 
+                ConfigHelper.UdsParameters.jiesuo != "HQ_C1079" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM" &&
                 ConfigHelper.UdsParameters.jiesuo != "ChangAn_B216" && ConfigHelper.UdsParameters.jiesuo != "QR_C1068" && ConfigHelper.UdsParameters.jiesuo != "WL_F710S" && 
                 ConfigHelper.UdsParameters.jiesuo != "RC_PK2C" && ConfigHelper.UdsParameters.jiesuo != "RC_PK1B" && ConfigHelper.UdsParameters.jiesuo != "LINKTOUR_LL01")
 
@@ -1433,7 +1434,8 @@ namespace Common.UDS
             byte len = (byte)(ConfigHelper.SelectType != "seres" ? 0x08 : 0x40);
 
             if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "DF_DH1" || ConfigHelper.UdsParameters.jiesuo == "DF_XY-A" ||
-                ConfigHelper.UdsParameters.jiesuo == "JAC_X6" || ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" ||
+                ConfigHelper.UdsParameters.jiesuo == "JAC_X6" || ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" ||
+                ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" ||
                 ConfigHelper.UdsParameters.jiesuo == "WL_F710S" || ConfigHelper.UdsParameters.jiesuo == "CN_D7")
             {
                 len = 0x40;
@@ -2209,7 +2211,7 @@ namespace Common.UDS
             LogHelper.Debug($"SOC标定{soc}");
             List<byte> arr = HexChange(ConfigHelper.UdsParameters.SOCT_DID);
             byte b = (byte)(soc * 2);
-            if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
+            if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM" || ConfigHelper.UdsParameters.jiesuo == "WL_C1046")
             {
                 b = (byte)(soc);
             }
@@ -2318,7 +2320,7 @@ namespace Common.UDS
             byte RESULT = 0;
 
 
-            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E15")
+            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E15" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
             {
                 var temp = Send(arr.ToArray(), byte.Parse(ConfigHelper.UdsParameters.EEPROM_SID, System.Globalization.NumberStyles.HexNumber), isudslen: false);
 
@@ -2347,6 +2349,68 @@ namespace Common.UDS
 
 
         }
+
+        public static bool Keywrite()
+        {
+            string data = $"00 27 31 01 77 33 AA 27 CB 41 21 87 03 34 21 65 B4 0E AA 71 36 06 F5 FF 76 6D D3 23 3B 26 6E AE D6 E7 B1 86 7C 6E 22 F7 55";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 48, true);
+            _data = null;
+            CommonMethod.Sleep(20);
+            DateTime now = DateTime.Now;
+            while (true)
+            {
+                if (_data != null)
+                {
+                    //  LogHelper.ShowMsg($"{_data[1]}");
+                    if (_data[1] == 0x71)
+                    {
+                        return true;
+                    }
+
+                }
+
+                if ((DateTime.Now - now).TotalMilliseconds > CommonData.AwaitTime * 1000)
+                {
+
+                    return false;
+
+                }
+            }
+        }
+
+        public static bool Keywrite1()
+        {
+            string data = $"00 27 31 01 77 33 AA 76 73 09 B6 DF 03 C2 E5 E3 68 22 31 4F 86 C0 7D FF 39 63 F7 27 D9 FC B1 B9 33 18 EC 58 99 58 D3 F7 55";
+            LogHelper.Debug($"key{data}");
+            _uds.Send(uint.Parse(ConfigHelper.UdsParameters.TID, System.Globalization.NumberStyles.HexNumber), data, true, true, 48, true);
+            _data = null;
+            CommonMethod.Sleep(20);
+            DateTime now = DateTime.Now;
+            while (true)
+            {
+                if (_data != null)
+                {
+                    //  LogHelper.ShowMsg($"{_data[1]}");
+                    if (_data[1] == 0x71)
+                    {
+                        return true;
+                    }
+
+                }
+
+                if ((DateTime.Now - now).TotalMilliseconds > CommonData.AwaitTime * 1000)
+                {
+
+                    return false;
+
+                }
+            }
+        }
+
+
+
+
         /// <summary>
         /// UDS获取均衡结果
         /// </summary>
@@ -5972,7 +6036,7 @@ namespace Common.UDS
 
                     }
                     
-                    version = version3 + "0" + version2 + version1;
+                    version = version3  + version2 + version1;
                 }
 
 

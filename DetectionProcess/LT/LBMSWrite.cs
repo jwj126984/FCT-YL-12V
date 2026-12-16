@@ -320,7 +320,8 @@ namespace DetectionProcess.LT
                 Thread.Sleep(500);
                 if (ConfigHelper.UdsParameters.jiesuo == "ChangAn_B216" || ConfigHelper.UdsParameters.jiesuo == "ChangAn_C390" || ConfigHelper.UdsParameters.jiesuo.Substring(0, 5) == "AVATR")
                 {
-                    if (ConfigHelper.UdsParameters.jiesuo != "AVATR_E15")
+                    barCode = barCode.Substring(0, 6) + barCode.Substring(7, 5);
+                    if (ConfigHelper.UdsParameters.jiesuo != "AVATR_E15" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM")
                     {
                         s1 = PlayUDSHelper.GetYJRJ(1);
                     }
@@ -424,7 +425,7 @@ namespace DetectionProcess.LT
                 else
                 {
 
-                    if (par != null && ConfigHelper.UdsParameters.jiesuo != "AVATR_E15")
+                    if (par != null && ConfigHelper.UdsParameters.jiesuo != "AVATR_E15" && ConfigHelper.UdsParameters.jiesuo != "AVATR_E518-QM")
                     {
 
                         TestResult model = new TestResult();

@@ -20,7 +20,7 @@ namespace DetectionProcess.LT
 
         public override bool Start(IEnumerable<TestParameter> pars)
         {
-
+          
             LogHelper.Debug("------电压测试------");
             CommonMethod.Unlock();
 
@@ -594,7 +594,7 @@ namespace DetectionProcess.LT
                 double v = par.QualifiedValue.Value;
                 CommonData.IT6322.SetOutput(true);
              
-                NewCanHelper.MOSControlVoltageEnable(true, false, true, false,false);
+                NewCanHelper.MOSControlVoltageEnable(true, true , true, false,false);
                 if (ConfigHelper.UdsParameters.jiesuo == "HQ_E702" || ConfigHelper.UdsParameters.jiesuo == "HQ_C1079" )
                 {
                     CommonData.IT6322.SetVol(double.Parse(par.Extend1) * 4 + 0.02);
@@ -607,7 +607,7 @@ namespace DetectionProcess.LT
                 }
                 else
                 {
-                    CommonData.IT6322.SetVol(double.Parse(par.Extend1) * 4 + 0.05);
+                    CommonData.IT6322.SetVol(double.Parse(par.Extend1) * 4 + 0.02);
                 }
                     
                 

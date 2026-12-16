@@ -764,6 +764,14 @@ namespace Common.UDS
             }
         }
 
+        public static double PackMode
+        {
+            get
+            {
+                return DataParsing.CanDataParsing(GetData(0x339), 260, 4, 1, 0, 15, 0);
+            }
+        }
+
 
         public static (double, double, double) DXTemperatures1068
         {

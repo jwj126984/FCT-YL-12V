@@ -66,7 +66,7 @@ namespace DetectionProcess.LT
 
                 var result = PlayUDSHelper.GetBalancedAndAFE();
                 model.EndTime = DateTime.Now;
-                model.ChildrenItem = par.ChildrenItem;
+                model.ChildrenItem = "回读故障码";
                 model.MeasurementStandard = par.MeasurementStandard;
                 model.Extend1 = "1";
                 if (result == null)
@@ -181,6 +181,27 @@ namespace DetectionProcess.LT
             CommonData.TestCount++;
 
 
+
+
+            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+            {
+                NewCanHelper.WakeOrSleep(true);
+                CommonMethod.Sleep(7000);
+                NewCanHelper.WakeOrSleep(false);
+                CommonMethod.Sleep(1000);
+                var temp = ZCData.PackMode;
+                LogHelper.ShowMsg($"PACKMODE:{temp}");
+                if (temp == 1)
+                {
+                    AddModelAction(new TestResult() { ChildrenItem = "硬线唤醒", Result = true });
+                }
+                else
+                {
+                    AddModelAction(new TestResult() { ChildrenItem = "硬线唤醒", Result = false });
+                }
+               
+            }
+
             if (ConfigHelper.UdsParameters.jiesuo != "VOYAH_H47A" && ConfigHelper.UdsParameters.jiesuo != "VOYAH_H97")
             {
                 try
@@ -190,7 +211,7 @@ namespace DetectionProcess.LT
                     CommonMethod.StopSendUnlock();
 
                     CommonMethod.Unlock();
-                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01")
+                    if (ConfigHelper.UdsParameters.jiesuo == "RC_PK1C" || ConfigHelper.UdsParameters.jiesuo == "LINKTOUR_LL01" || ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
                     {
                         var temp = PlayUDSHelper.UdsSleep(1);
                         if (temp == null)

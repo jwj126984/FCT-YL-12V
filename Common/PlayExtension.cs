@@ -137,6 +137,10 @@ namespace Common
             {
                 return "唤醒处理";
             }
+            else if (name == "KeyWrite")
+            {
+                return "注入密钥";
+            }
             else if (name == "FenLiuR")
             {
                 return "分流器阻抗测量";
@@ -263,7 +267,7 @@ namespace Common
             }
             else if (name == "BalancedAndAFE")
             {
-                return "均衡与AFE诊断";
+                return "回读故障码";
             }
             else if (name == "CanTRTest")
             {

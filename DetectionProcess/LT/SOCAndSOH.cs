@@ -18,7 +18,7 @@ namespace DetectionProcess.LT
 
             LogHelper.Debug("------SOC标定与SOH测试------");
 
-            
+            NewCanHelper.MOSControlVoltageEnable(true, false);
 
             var par = pars.FirstOrDefault(m => m.ChildrenItem.ToLower().Contains("soc"));
             if (par == null)
@@ -29,9 +29,9 @@ namespace DetectionProcess.LT
             }
             //CommonData.IT6322.SetVol(13.4);
             CommonMethod.SetN8331(14);
-           
 
-           
+         
+
             #region 唤醒处理
             NewCanHelper.WakeOrSleep(true);
             CommonMethod.StartSendAwaken();
@@ -46,9 +46,15 @@ namespace DetectionProcess.LT
             {
                 //LogHelper.ShowMsg("解锁成功");
             }
-     //       CommonMethod.StartSendUnlock();
+
+            if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+            {
+                CommonMethod.SetN8331(12);
+                CommonMethod.Sleep(5000);
+            }
+            //       CommonMethod.StartSendUnlock();
             #endregion
-            CommonMethod.Sleep(100);
+            CommonMethod.Sleep(1000);
             TestResult model = new TestResult();
             model.StartTime = DateTime.Now;
             if (ConfigHelper.UdsParameters.jiesuo == "WL_F710S")

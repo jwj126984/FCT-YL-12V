@@ -49,6 +49,7 @@
     <Compile Include="LT\endcs.cs" />
     <Compile Include="LT\Discur.cs" />
     <Compile Include="LT\FenLiuR.cs" />
+    <Compile Include="LT\KeyWrite.cs" />
     <Compile Include="LT\WakeCalibration.cs" />
     <Compile Include="LT\BUCKTest.cs" />
     <Compile Include="LT\CanTRTest.cs" />

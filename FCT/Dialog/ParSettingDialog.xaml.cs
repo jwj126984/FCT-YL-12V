@@ -211,6 +211,28 @@ namespace FCT.Dialog
                "ClearDTC," +
                "BalancedAndAFE";
             }
+            else if (ConfigHelper.UdsParameters.jiesuo == "AVATR_E518-QM")
+            {
+                detect = "CanTRTest," +
+               "ProduceRead," +
+                     "KeyWrite," +
+               "PCBTemperature," +
+               "MOSControl," +
+               "ModuleTemperature," +
+               "VoltageTest," +
+               "BalancedTest," +
+               "MOSSleepKeep," +
+               "CurrentCalibration," +
+               "CurrentCollection," +
+               "WorkingCurrent," +
+               "WakeSourceTest," +
+               "SleepingCurrent," +
+               "EEPROMTest," +
+               "SOCAndSOH," +
+               "LBMSWrite," +
+               "ClearDTC," +
+               "BalancedAndAFE";
+            }
             else if (ConfigHelper.UdsParameters.jiesuo == "T09_M")
             {
                 detect = "CanTRTest," +
