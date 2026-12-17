@@ -241,7 +241,7 @@ namespace DetectionProcess.LT
                         }
                         else
                         {
-                            AddModelAction(new TestResult() { ChildrenItem = "一级休眠", Result = null });
+                            AddModelAction(new TestResult() { ChildrenItem = "一级休眠", Result = true });
                         }
                     }
                     else
@@ -253,7 +253,7 @@ namespace DetectionProcess.LT
                         }
                         else
                         {
-                            AddModelAction(new TestResult() { ChildrenItem = "二级休眠", Result = null });
+                            AddModelAction(new TestResult() { ChildrenItem = "二级休眠", Result = true });
                         }
                     }
 

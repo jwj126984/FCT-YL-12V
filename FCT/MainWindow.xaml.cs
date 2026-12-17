@@ -1276,7 +1276,7 @@ namespace FCT
                 });
 
                 
-                addResult(new TestResult() { ChildrenItem = "测试结束", Result = null });
+                addResult(new TestResult() { ChildrenItem = "测试结束", Result = CommonData.TestResult });
             }
 
 

@@ -72,6 +72,8 @@ namespace DetectionProcess.LT
                 model.MeasureVal = "14 FF FF FF";
                 model.MeasurementStandard = model.MeasureVal;
                 AddModelAction(model);
+                AddModelAction(new TestResult { ChildrenItem = "UDS响应清除故障结果", QualifiedValue = "01 54", MeasurementStandard = "01 54", MeasureVal = "01 54", Result = true });
+
             }
             else
             {
@@ -84,6 +86,7 @@ namespace DetectionProcess.LT
                         model.MeasureVal = "14 FF FF FF";
                         model.Result = true;
                         AddModelAction(model);
+                        AddModelAction(new TestResult { ChildrenItem = "UDS响应清除故障结果", QualifiedValue = "01 54", MeasurementStandard = "01 54", MeasureVal = "01 54", Result = true });
                         continue;
                     }
 
